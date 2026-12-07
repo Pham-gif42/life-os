@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Life OS</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Life OS"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#173b29"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.json"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* VOICE: calm, elegant, intentional — a private working notebook
+   IDEA: a bound personal ledger with tabbed sections
+   PICTURE: the live workspace itself — today's tasks, meters, cards
+   COLOUR and TYPE: deep forest green, soft green-neutral ground, brass accent; Newsreader titles, Figtree body
+   LAYOUT: grouped sidebar, form column + record column, stacks on phone */
+:root{color-scheme:light dark;
+--green:light-dark(#1f4d36,#8cc4a2);--green-deep:light-dark(#173b29,#0f2219);--green-soft:light-dark(#e4ede4,#1d3328);
+--bg:light-dark(#f3f5ef,#121a15);--card:light-dark(#ffffff,#18231c);--ink:light-dark(#1b2420,#e7ede8);--muted:light-dark(#5d6b63,#9db0a4);
+--line:light-dark(#dbe3d9,#2a3a30);--accent:light-dark(#a8741c,#e0b056);--danger:light-dark(#a33a2a,#ef8a78);
+--radius:14px;--shadow:0 1px 2px rgba(20,40,30,.06),0 6px 20px rgba(20,40,30,.05);
+--serif:"Newsreader",Georgia,serif;--sans:"Figtree",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+.side{background:var(--green-deep);color:#e6efe8;padding:24px 16px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{padding:0 10px 18px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:10px}
+.brand b{font:600 28px/1.05 var(--serif);display:block;color:#fff}.brand span{font-size:13px;color:#a9c6b3}
+.grp{font-size:12px;color:#8fb29b;margin:16px 10px 4px;font-weight:600}
+.nav a{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:9px;color:#dce8df;text-decoration:none;font-size:15px;min-height:40px}
+.nav a:hover{background:rgba(255,255,255,.07)}.nav a.on{background:#2f6a4b;color:#fff;font-weight:600}
+.nav a small{font-size:12px;color:#9fbfa9}
+main{padding:0 0 60px}
+.top{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;padding:14px max(4vw,16px);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.menu{display:none}
+.search{flex:1;max-width:420px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;min-height:44px;font-size:16px}
+.status{font-size:13px;color:var(--muted);white-space:nowrap;margin-left:auto}.status.warn{color:var(--danger)}
+.view{padding:26px max(4vw,16px);max-width:1240px}
+h1{font:600 clamp(32px,4vw,44px)/1.05 var(--serif);margin:0 0 6px;text-wrap:balance;color:var(--green)}
+h2{font:600 22px/1.2 var(--serif);margin:0 0 12px}
+.sub{color:var(--muted);margin:0 0 22px;max-width:65ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:22px}
+.metric b{display:block;font:600 clamp(26px,3vw,34px)/1.1 var(--serif);color:var(--green)}.metric span{font-size:13px;color:var(--muted)}
+.metric em{font-style:normal;font-size:13px;display:block;margin-top:4px}
+.cols{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
+.cols2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start;margin-bottom:20px}
+form label{display:block;font-size:14px;font-weight:600;margin:0 0 12px}
+form label span{display:block;margin-bottom:4px}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=time],input[type=number],input[type=url],select,textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:9px 11px;min-height:44px;font-size:16px;font-weight:400}
+textarea{min-height:84px;resize:vertical}textarea.code{font:13px/1.45 ui-monospace,Menlo,monospace;min-height:120px}
+input[type=range]{width:100%;accent-color:var(--green)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:600;background:var(--green);color:var(--card)}
+.btn.ghost{background:transparent;color:var(--green);border:1px solid var(--line)}
+.btn.small{min-height:36px;padding:6px 12px;font-size:14px}.btn.danger{background:var(--danger);color:#fff}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.list{display:grid;gap:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.item h3{margin:0;font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.item p{margin:6px 0 0;color:var(--muted);font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.chip{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--green-soft);color:var(--green);font-weight:600;white-space:nowrap}
+.chip.date{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.chip.hi{background:color-mix(in srgb,var(--danger) 15%,transparent);color:var(--danger)}
+.item .acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.bar{height:8px;background:var(--green-soft);border-radius:99px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--green);border-radius:99px}
+.bar.acc i{background:var(--accent)}
+.task{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:0}
+.task input{width:22px;height:22px;margin-top:2px;accent-color:var(--green);flex:none}
+.task .tt{flex:1}.task.done .tt b{text-decoration:line-through;color:var(--muted)}
+.task b{font-weight:600}.task .meta{margin-top:4px}
+.sec{font-size:13px;font-weight:700;color:var(--muted);margin:18px 0 4px}.sec.od{color:var(--danger)}
+.areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.area{display:block;text-decoration:none;color:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.area:hover{border-color:var(--green)}.area b{display:block;font-size:15px}.area span{font-size:13px;color:var(--muted)}
+.hrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px;margin:7px 0}
+.hrow .bar{margin:0}.hrow .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.quick{display:flex;gap:8px;margin-bottom:8px}.quick input{flex:1}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .dh{font-size:12px;font-weight:700;color:var(--muted);text-align:center;padding:4px}
+.day{min-height:92px;border:1px solid var(--line);border-radius:9px;padding:5px;background:var(--card);cursor:pointer;text-align:left;font-size:12px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.day.out{opacity:.45}.day.today{border:2px solid var(--green)}.day.sel{background:var(--green-soft)}
+.day .dn{font-weight:700;font-size:13px}
+.day .ev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--green-soft);color:var(--green);border-radius:4px;padding:0 4px}
+.banner{background:color-mix(in srgb,var(--accent) 16%,var(--card));border:1px solid var(--accent);border-radius:12px;padding:12px 16px;margin-bottom:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.empty{color:var(--muted);padding:20px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+.note{font-size:13px;color:var(--muted)}
+.filter{margin-bottom:12px}
+.scrim{display:none}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:fixed;inset:0 auto 0 0;width:280px;z-index:20;transform:translateX(-100%);transition:transform .25s}
+.open .side{transform:none}.open .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:15}
+.menu{display:inline-flex}.cols,.cols2{grid-template-columns:1fr}.status{display:none}}
+@media(max-width:600px){.day{min-height:56px}.day .ev{display:none}.day.has::after{content:"";width:6px;height:6px;border-radius:9px;background:var(--green);margin-top:auto}}
+@media(prefers-reduced-motion:reduce){.side{transition:none}}
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px 16px}.auth .card{width:min(560px,100%);padding:clamp(20px,4vw,32px)}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:12px;font:12px/1.5 ui-monospace,Menlo,monospace;overflow:auto;max-height:240px;white-space:pre}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--green)}
+.linkbtn{background:none;border:0;padding:8px 0;color:var(--green);text-decoration:underline;cursor:pointer;min-height:44px}
+.btn:disabled{opacity:.6;cursor:wait}
+</style></head><body><div id="root"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const z=n=>String(n).padStart(2,'0');
+const iso=(d=new Date())=>d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fmtDate=s=>{if(!s)return'';const d=new Date(s+'T00:00');return isNaN(d)?s:d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'})};
+
+const A=['Health','Finance','Career','Business','Family & home','Learning','Travel & fun','Mind & spirit'];
+const T=(k,l,x={})=>({k,l,t:'text',...x}),TA=(k,l,x={})=>({k,l,t:'textarea',...x}),D=(k,l,x={})=>({k,l,t:'date',...x}),SEL=(k,l,o,x={})=>({k,l,t:'select',o,...x});
+const MODS=[
+{id:'overview',g:'Home',n:'Overview',sp:1},
+{id:'planner',g:'Home',n:'Daily planner',s:'Capture every task the moment it comes up, then tick it off.',d:'date',t:'title',m:['priority','area','time'],f:[T('title','Task',{req:1}),D('date','Date',{today:1}),{k:'time',l:'Time',t:'time'},SEL('priority','Priority',['High','Medium','Low']),SEL('area','Life area',A),TA('notes','Notes')]},
+{id:'calendar',g:'Home',n:'Calendar',sp:1},
+{id:'goals',g:'Life',n:'Goals & vision',s:'Long-term direction, broken into progress you can measure.',d:'target',t:'title',m:['area','horizon'],f:[T('title','Goal',{req:1}),SEL('area','Life area',A),SEL('horizon','Horizon',['90 days','1 year','3 years','5+ years']),D('target','Target date'),{k:'progress',l:'Progress',t:'range'},TA('why','Why it matters'),T('next','Next step')]},
+{id:'finance',g:'Life',n:'Finance',s:'Income, spending, savings and investments in one ledger.',d:'date',t:'desc',m:['type','category'],f:[D('date','Date',{req:1}),T('desc','Description',{req:1}),SEL('type','Type',['Expense','Income','Saving','Investment']),T('category','Category',{list:['Housing','Food','Transport','Health','Learning','Family','Travel','Business','Salary','Other']}),{k:'amount',l:'Amount',t:'number',req:1},TA('notes','Notes')]},
+{id:'health',g:'Life',n:'Health & wellness',s:'Exercise, sleep, food, mind and medical notes.',d:'date',t:'title',m:['type','value'],f:[D('date','Date',{req:1}),SEL('type','Type',['Exercise','Sleep','Nutrition','Mindfulness','Medical','Other']),T('title','What',{req:1}),T('value','Measure',{ph:'e.g. 5 km, 7.5 h'}),{k:'energy',l:'Energy (1–10)',t:'number',min:1,max:10},TA('notes','Notes')]},
+{id:'family',g:'Life',n:'Family & home',s:'Events, celebrations and things to do around the home.',d:'date',t:'title',m:['type','person'],f:[T('title','Title',{req:1}),D('date','Date'),SEL('type','Type',['Event','Home task','Celebration','Note']),T('person','Who'),TA('notes','Notes')]},
+{id:'travel',g:'Life',n:'Travel & experiences',s:'Trips you dream of, plan, book and remember.',d:'start',t:'title',m:['status','destination'],f:[T('title','Trip or experience',{req:1}),T('destination','Destination'),D('start','Start'),D('end','End'),SEL('status','Status',['Dream','Planning','Booked','Done']),{k:'budget',l:'Budget',t:'number'},TA('notes','Notes')]},
+{id:'career',g:'Growth',n:'Career',s:'Achievements, skills, feedback and opportunities.',d:'date',t:'title',m:['type','org'],f:[T('title','Title',{req:1}),D('date','Date'),SEL('type','Type',['Achievement','Skill','Feedback','Meeting','Opportunity']),T('org','Organisation'),TA('notes','Notes')]},
+{id:'business',g:'Growth',n:'Business',s:'Ideas, milestones, customers, metrics and lessons.',d:'date',t:'title',m:['venture','type','status'],f:[T('title','Title',{req:1}),T('venture','Business or venture'),SEL('type','Type',['Idea','Milestone','Customer','Metric','Lesson']),D('date','Date'),SEL('status','Status',['Open','In progress','Done']),TA('notes','Notes')]},
+{id:'learning',g:'Growth',n:'Learning',s:'Books, courses and what you took away from them.',d:'date',t:'title',m:['kind','status'],f:[T('title','Title',{req:1}),SEL('kind','Format',['Book','Course','Article','Podcast','Video']),SEL('status','Status',['To start','In progress','Done']),D('date','Started'),{k:'progress',l:'Progress',t:'range'},{k:'link',l:'Link',t:'url'},TA('notes','Key takeaways')]},
+{id:'projects',g:'Growth',n:'Projects',s:'Anything with several steps and a finish line.',d:'due',t:'title',m:['status','area'],f:[T('title','Project',{req:1}),SEL('area','Life area',A),SEL('status','Status',['Not started','Active','On hold','Done']),D('due','Due date'),{k:'progress',l:'Progress',t:'range'},T('next','Next action'),TA('notes','Notes')]},
+{id:'brain',g:'Knowledge',n:'Second brain',s:'Ideas, facts and references worth keeping.',d:'date',t:'title',m:['tags'],f:[T('title','Title',{req:1}),T('tags','Tags',{ph:'comma separated'}),D('date','Date'),{k:'link',l:'Source link',t:'url'},TA('notes','Note')]},
+{id:'journal',g:'Knowledge',n:'Journal',s:'A few honest lines a day.',d:'date',t:'headline',m:['mood'],f:[D('date','Date',{req:1}),T('headline','Headline'),SEL('mood','Mood',['Great','Good','Okay','Low','Hard']),TA('notes','Entry'),TA('gratitude','Grateful for'),T('lesson','Lesson of the day')]},
+{id:'decisions',g:'Knowledge',n:'Decision journal',s:'Record important decisions, then check how they turned out.',d:'date',t:'title',m:[],f:[T('title','Decision',{req:1}),D('date','Date'),TA('context','Context'),TA('options','Options considered'),TA('notes','Choice and reasoning'),TA('expected','Expected outcome'),D('review','Review on'),TA('outcome','Actual outcome')]},
+{id:'library',g:'Knowledge',n:'HTML library',s:'Store HTML pages and snippets you have built.',d:'date',t:'title',m:['category'],f:[T('title','Title',{req:1}),T('category','Category'),D('date','Date'),TA('notes','Description'),TA('html','HTML code',{code:1})]},
+{id:'balance',g:'Review',n:'Life balance',s:'Score each life area from 1 to 10 every week or month.',d:'date',t:'date',m:[],f:[D('date','Date',{req:1}),...A.map((a,i)=>({k:'a'+i,l:a,t:'number',min:1,max:10})),TA('notes','Reflection')]},
+{id:'reviews',g:'Review',n:'Reviews',s:'Weekly, monthly and yearly reviews.',d:'date',t:'period',tf:e=>(e.period||'')+' review',m:[],f:[SEL('period','Period',['Weekly','Monthly','Quarterly','Yearly']),D('date','Date',{req:1}),TA('notes','Wins'),TA('challenges','Challenges'),TA('lessons','Lessons'),TA('focus','Focus for next period')]},
+{id:'data',g:'Review',n:'Data & backups',sp:1}];
+const MOD=Object.fromEntries(MODS.map(m=>[m.id,m]));
+const title=(e,m=MOD[e.mod])=>(m.tf?m.tf(e):m.id==='balance'?'Check-in '+fmtDate(e.date):e[m.t])||'(untitled)';
+
+/* ---------- your database connection ----------
+   Optional: paste your Supabase Project URL and publishable key between the quotes
+   so every device connects without the setup screen. The publishable key is safe
+   to include: Row Level Security keeps each person's rows private. */
+const CONFIG={url:'https://bzlqkqpxzhjcwaemmcxa.supabase.co',key:'sb_publishable_zococJQbDKe8V8830NGkhA_zzd97tDy'};
+const SQL=`-- Life OS: run once in Supabase > SQL Editor
+create table if not exists public.entries (
+  id text primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  mod text not null,
+  data jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists entries_user_id_idx on public.entries(user_id);
+alter table public.entries enable row level security;
+create policy "Read own entries" on public.entries for select to authenticated using ((select auth.uid()) = user_id);
+create policy "Add own entries" on public.entries for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "Change own entries" on public.entries for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+create policy "Delete own entries" on public.entries for delete to authenticated using ((select auth.uid()) = user_id);
+grant select, insert, update, delete on table public.entries to authenticated;`;
+
+/* ---------- state ---------- */
+let S={settings:{currency:'VND'},entries:[]};
+const ui={edit:null,del:null,q:'',filter:'',month:iso().slice(0,7),day:iso(),msg:''};
+let sb=null,user=null,built=false;
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const DBK='lifeos-db',PK='lifeos-pending';
+const root=$('#root');
+const SETID=()=>'settings-'+user.id;
+
+/* ---------- screens before the app ---------- */
+function screen(inner){built=false;root.innerHTML=`<div class="auth"><div class="card">${inner}</div></div>`}
+function setupScreen(msg){const c=LS.get(DBK)||CONFIG;screen(`<h1>Connect your database</h1><p class="sub">Life OS keeps your records in your own free Supabase project. You do this once on each device.</p>${msg?`<div class="banner">${esc(msg)}</div>`:''}
+<details><summary>Setup SQL — run once in Supabase, SQL Editor</summary><pre id="sql">${esc(SQL)}</pre><button type="button" class="btn ghost small" data-act="copysql">Copy SQL</button></details>
+<form data-form="setup" style="margin-top:16px"><label><span>Project URL</span><input type="url" name="url" placeholder="https://abcd1234.supabase.co" required value="${esc(c.url)}"></label><label><span>Publishable key</span><input type="text" name="key" placeholder="sb_publishable_…" required value="${esc(c.key)}" autocomplete="off"></label><button class="btn">Connect</button></form>`)}
+function loginScreen(msg){screen(`<h1>Life OS</h1><p class="sub">Sign in to your personal workspace.</p>${msg?`<div class="banner">${esc(msg)}</div>`:''}
+<form data-form="login"><label><span>Email</span><input type="email" name="email" required autocomplete="email"></label><label><span>Password</span><input type="password" name="password" required minlength="6" autocomplete="current-password"></label>
+<div class="btns"><button class="btn" value="in">Sign in</button><button class="btn ghost" value="up">Create account</button></div></form>
+<p class="note" style="margin-top:18px"><button type="button" class="linkbtn" data-act="reconfig">Change database connection</button></p>`)}
+
+async function boot(){
+  if(!window.supabase||!window.supabase.createClient){screen(`<h1>Can't reach Supabase</h1><p class="sub">The Supabase library didn't load. Check your internet connection, then reload this page.</p>`);return}
+  const c=(CONFIG.url&&CONFIG.key?CONFIG:null)||LS.get(DBK);
+  if(!c)return setupScreen();
+  try{sb=window.supabase.createClient(c.url,c.key)}catch(e){return setupScreen('That Project URL or key does not look right.')}
+  let s=null;try{const r=await sb.auth.getSession();s=r.data&&r.data.session}catch(e){}
+  user=s&&s.user;if(!user)return loginScreen();
+  await start();
+}
+
+async function loadAll(){const rows=[];
+  for(let from=0;;from+=1000){const {data,error}=await sb.from('entries').select('id,mod,data,created_at').order('created_at').range(from,from+999);if(error)return{error};rows.push(...data);if(data.length<1000)break}
+  const entries=[];let settings={currency:'VND'};
+  rows.forEach(r=>{if(r.mod==='_settings')settings={currency:'VND',...(r.data||{})};else if(MOD[r.mod])entries.push({...(r.data||{}),id:r.id,mod:r.mod,created:r.created_at})});
+  S={settings,entries};setNF();return{}}
+
+async function start(){screen(`<h1>Life OS</h1><p class="sub">Loading your records…</p>`);
+  const r=await loadAll();
+  if(r.error){const t=(r.error.code||'')+' '+(r.error.message||'');
+    const hint=/42501|PGRST20|42P01|permission|does not exist|schema cache/i.test(t)?'The Life OS table is missing or not shared with signed-in users. Run the setup SQL in Supabase, then reload.':/fetch|network/i.test(t)?'Could not reach your database. If it has not been used for a week, Supabase may have paused it: open your project in the Supabase dashboard and resume it.':'Could not load your data: '+(r.error.message||'unknown error');
+    screen(`<h1>Almost there</h1><div class="banner">${esc(hint)}</div><details><summary>Setup SQL</summary><pre>${esc(SQL)}</pre><button type="button" class="btn ghost small" data-act="copysql">Copy SQL</button></details><div class="btns" style="margin-top:14px"><button class="btn" data-act="reload">Try again</button><button class="btn ghost" data-act="signout">Sign out</button></div>`);return}
+  const p=LS.get(PK);
+  if(p&&p.user===user.id){(p.dirty||[]).forEach(id=>{if(id===SETID()){S.settings=p.settings||S.settings;dirty.add(id);return}const e=(p.entries||[]).find(x=>x.id===id);if(!e)return;const i=S.entries.findIndex(x=>x.id===id);if(i>=0)S.entries[i]=e;else S.entries.push(e);dirty.add(id)});
+    (p.gone||[]).forEach(id=>{S.entries=S.entries.filter(x=>x.id!==id);gone.add(id)});setNF()}
+  render();if(dirty.size||gone.size)flush();else setStatus('All changes saved')}
+
+/* ---------- saving: each change is sent to your database ---------- */
+const dirty=new Set(),gone=new Set();let timer=null,retryT=null,flushing=false;
+const touch=(...ids)=>ids.forEach(i=>{dirty.add(i);gone.delete(i)});
+const drop=(...ids)=>ids.forEach(i=>{gone.add(i);dirty.delete(i)});
+function setStatus(t,warn){const s=$('#status');if(s){s.textContent=t;s.classList.toggle('warn',!!warn)}}
+function savePending(){if(!user)return;if(!dirty.size&&!gone.size){LS.del(PK);return}LS.set(PK,{user:user.id,dirty:[...dirty],gone:[...gone],entries:S.entries.filter(e=>dirty.has(e.id)),settings:S.settings})}
+function commit(){savePending();render();clearTimeout(timer);setStatus('Saving…');timer=setTimeout(flush,600)}
+async function flush(){if(!sb||!user)return;if(flushing){clearTimeout(timer);timer=setTimeout(flush,400);return}
+  if(!dirty.size&&!gone.size){setStatus('All changes saved');return}
+  flushing=true;let ok=false;setStatus('Saving…');const d=[...dirty],g=[...gone];dirty.clear();gone.clear();
+  try{const now=new Date().toISOString();
+    const rows=d.map(id=>{if(id===SETID())return{id,mod:'_settings',data:S.settings,updated_at:now};const e=S.entries.find(x=>x.id===id);if(!e)return null;const {id:_i,mod,created,...data}=e;return{id,mod,data,updated_at:now}}).filter(Boolean);
+    for(let i=0;i<rows.length;i+=500){const {error}=await sb.from('entries').upsert(rows.slice(i,i+500));if(error)throw error}
+    for(let i=0;i<g.length;i+=200){const {error}=await sb.from('entries').delete().in('id',g.slice(i,i+200));if(error)throw error}
+    savePending();ok=true;setStatus(dirty.size||gone.size?'Saving…':'All changes saved')}
+  catch(err){d.forEach(i=>{if(!gone.has(i))dirty.add(i)});g.forEach(i=>{if(!dirty.has(i))gone.add(i)});savePending();
+    setStatus('Not saved yet — kept on this device, retrying',1);clearTimeout(retryT);retryT=setTimeout(flush,15000)}
+  finally{flushing=false;if(ok&&(dirty.size||gone.size)){clearTimeout(timer);timer=setTimeout(flush,600)}}}
+/* ---------- helpers ---------- */
+const of=id=>S.entries.filter(e=>e.mod===id);
+const byDate=m=>(a,b)=>String(b[m.d]||b.created).localeCompare(String(a[m.d]||a.created));
+let NF=new Intl.NumberFormat();function setNF(){try{NF=new Intl.NumberFormat(undefined,{style:'currency',currency:S.settings.currency||'VND',maximumFractionDigits:0})}catch(e){NF=new Intl.NumberFormat()}}
+const money=n=>NF.format(+n||0);
+const bar=(p,c='')=>`<div class="bar ${c}"><i style="width:${Math.max(0,Math.min(100,+p||0))}%"></i></div>`;
+const chip=(v,c='')=>v?`<span class="chip ${c}">${esc(v)}</span>`:'';
+
+/* ---------- layout ---------- */
+function shell(){const v=cur();let nav='',g='';
+for(const m of MODS){if(m.g!==g){nav+=`<div class="grp">${esc(m.g)}</div>`;g=m.g}const n=m.sp?'':of(m.id).length;nav+=`<a href="#${m.id}" class="${m.id===v?'on':''}">${esc(m.n)}<small>${n||''}</small></a>`}
+return`<div class="app" id="app-shell"><aside class="side"><div class="brand"><b>Life OS</b><span>My life. My direction. My future.</span></div><nav class="nav">${nav}</nav></aside><div class="scrim" data-act="close"></div>
+<main><header class="top"><button class="btn ghost small menu" data-act="menu" aria-label="Open menu">Menu</button><input class="search" id="q" type="search" placeholder="Search everything" value="${esc(ui.q)}" aria-label="Search everything"><span class="status" id="status"></span></header><section class="view" id="view"></section></main></div>`}
+function cur(){const h=location.hash.slice(1);return MOD[h]?h:'overview'}
+function render(){if(!built){$('#root').innerHTML=shell();built=true}else{const v=cur();document.querySelectorAll('.nav a').forEach(a=>{const id=a.getAttribute('href').slice(1);a.classList.toggle('on',id===v);const m=MOD[id];if(!m.sp)a.querySelector('small').textContent=of(id).length||''})}
+const v=cur(),m=MOD[v];let h='';
+if(ui.q.trim())h+=searchView();else h+=v==='overview'?overview():v==='calendar'?calendar():v==='data'?dataView():moduleView(m);
+$('#view').innerHTML=h}
+
+/* ---------- views ---------- */
+function overview(){const t=iso(),tasks=of('planner'),open=tasks.filter(e=>!e.done),today=open.filter(e=>e.date===t),od=open.filter(e=>e.date&&e.date<t);
+const goals=of('goals'),act=goals.filter(g=>(+g.progress||0)<100),avg=act.length?Math.round(act.reduce((s,g)=>s+(+g.progress||0),0)/act.length):0;
+const mo=t.slice(0,7),fin=of('finance').filter(e=>(e.date||'').startsWith(mo)),inc=fin.filter(e=>e.type==='Income').reduce((s,e)=>s+(+e.amount||0),0),exp=fin.filter(e=>e.type==='Expense').reduce((s,e)=>s+(+e.amount||0),0);
+const jn=of('journal').filter(e=>(e.date||'').startsWith(mo)).length,bal=of('balance').sort(byDate(MOD.balance))[0],bavg=bal?(A.reduce((s,_,i)=>s+(+bal['a'+i]||0),0)/A.length).toFixed(1):'–';
+const hello=new Date().getHours()<12?'Good morning':new Date().getHours()<18?'Good afternoon':'Good evening';
+const list=[...od,...today].sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+const areas=MODS.filter(m=>!m.sp).map(m=>{const n=of(m.id).length;return`<a class="area" href="#${m.id}"><b>${esc(m.n)}</b><span>${n} ${n===1?'entry':'entries'}</span></a>`}).join('');
+return`<h1>${hello}</h1><p class="sub">${esc(new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}${S.entries.some(e=>e.sample)?' · Sample entries are shown until you clear them in Data & backups.':''}</p>
+<div class="metrics"><div class="card metric"><b>${today.length}</b><span>Open tasks today</span>${od.length?`<em style="color:var(--danger)">${od.length} overdue</em>`:''}</div>
+<div class="card metric"><b>${avg}%</b><span>Average progress, ${act.length} active goals</span>${bar(avg)}</div>
+<div class="card metric"><b>${esc(money(inc-exp))}</b><span>Net cash flow this month</span><em>${esc(money(inc))} in · ${esc(money(exp))} out</em></div>
+<div class="card metric"><b>${bavg}</b><span>Life balance, latest of 10</span><em>${jn} journal ${jn===1?'entry':'entries'} this month</em></div></div>
+<div class="cols2"><div class="card">${S.entries.length?'':'<div class="banner" style="margin:0 0 14px">Welcome. Add your first task below, or bring in a backup from Data &amp; backups.</div>'}<h2>Today</h2><form class="quick" data-form="quick"><input type="text" name="title" placeholder="Add a task for today" aria-label="New task" required><button class="btn">Add</button></form>
+${list.length?list.map(taskRow).join(''):'<div class="empty">Nothing due today. Add a task above.</div>'}</div>
+<div class="card"><h2>Goals</h2>${act.length?act.slice(0,5).map(g=>`<div style="margin:0 0 12px"><span style="font-size:15px">${esc(g.title)}</span><div class="hrow" style="grid-template-columns:minmax(0,1fr) 3em;margin:2px 0">${bar(g.progress)}<span class="n">${+g.progress||0}%</span></div></div>`).join(''):'<div class="empty">No active goals yet.</div>'}<p><a href="#goals" style="color:var(--green)">All goals</a></p></div></div>
+<h2>Life areas</h2><div class="areas">${areas}</div>`}
+
+function taskRow(e){const t=iso(),od=!e.done&&e.date&&e.date<t;
+return`<div class="task ${e.done?'done':''}"><input type="checkbox" data-act="toggle" data-id="${esc(e.id)}" ${e.done?'checked':''} aria-label="Done"><div class="tt"><b>${esc(e.title)}</b><div class="meta">${e.date?chip(od?'Overdue · '+fmtDate(e.date):fmtDate(e.date),od?'hi':'date'):''}${chip(e.time,'date')}${chip(e.priority,e.priority==='High'?'hi':'')}${chip(e.area)}</div></div><button class="btn ghost small" data-act="edit" data-id="${esc(e.id)}">Edit</button></div>`}
+
+function field(f,e){const v=e?e[f.k]??'':'',n='f_'+f.k,r=f.req?' required':'',ph=f.ph?` placeholder="${esc(f.ph)}"`:'';
+if(f.t==='textarea')return`<label><span>${esc(f.l)}</span><textarea name="${n}" class="${f.code?'code':''}"${r}${ph}>${esc(v)}</textarea></label>`;
+if(f.t==='select')return`<label><span>${esc(f.l)}</span><select name="${n}"><option value="">—</option>${f.o.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+if(f.t==='range')return`<label><span>${esc(f.l)}: <output>${+v||0}</output>%</span><input type="range" name="${n}" min="0" max="100" step="5" value="${+v||0}" data-act="range"></label>`;
+const dl=f.list?` list="dl_${f.k}"`:'',dv=f.list?`<datalist id="dl_${f.k}">${f.list.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:'';
+const mm=(f.min!=null?` min="${f.min}"`:'')+(f.max!=null?` max="${f.max}"`:'')+(f.t==='number'?' step="any" inputmode="decimal"':'');
+const dv0=!e&&f.t==='date'&&(f.req||f.today)?iso():v;
+return`<label><span>${esc(f.l)}</span><input type="${f.t}" name="${n}" value="${esc(dv0)}"${r}${ph}${dl}${mm}>${dv}</label>`}
+
+function formHTML(m){const e=ui.edit&&ui.edit.mod===m.id?S.entries.find(x=>x.id===ui.edit.id):null;
+const fs=m.f.map(f=>field(f,e));let body='';
+const sm=f=>['date','time','select','number','range'].includes(f.t);let buf=[];const flush=()=>{if(buf.length>1)body+=`<div class="row2">${buf.join('')}</div>`;else body+=buf.join('');buf=[]};m.f.forEach((f,i)=>{if(sm(f))buf.push(fs[i]);else{flush();body+=fs[i]}});flush();
+return`<form class="card" data-form="entry" data-mod="${m.id}"><h2>${e?'Edit entry':'New entry'}</h2>${body}<div class="btns"><button class="btn">${e?'Save changes':'Add entry'}</button>${e?'<button type="button" class="btn ghost" data-act="cancel">Cancel</button>':''}</div></form>`}
+
+function itemHTML(e,m){const ex=m.f.filter(f=>f.t==='textarea'&&!f.code).map(f=>e[f.k]).find(Boolean)||'';const prog=m.f.some(f=>f.t==='range');
+const amt=m.id==='finance'?`<span class="chip ${e.type==='Expense'?'hi':''}">${esc((e.type==='Expense'?'− ':'+ ')+money(e.amount))}</span>`:'';
+const bal=m.id==='balance'?A.map((a,i)=>`<div class="hrow"><span>${esc(a)}</span>${bar((+e['a'+i]||0)*10,(+e['a'+i]||0)<5?'acc':'')}<span class="n">${esc(e['a'+i]||'–')}</span></div>`).join(''):'';
+const link=e.link&&/^https:\/\//.test(e.link)?`<a class="btn ghost small" href="${esc(e.link)}" target="_blank" rel="noopener">Open link</a>`:'';
+const copy=e.html?`<button class="btn ghost small" data-act="copyhtml" data-id="${esc(e.id)}">Copy HTML</button>`:'';
+const del=ui.del===e.id?`<button class="btn danger small" data-act="delyes" data-id="${esc(e.id)}">Confirm delete</button><button class="btn ghost small" data-act="delno">Keep</button>`:`<button class="btn ghost small" data-act="del" data-id="${esc(e.id)}">Delete</button>`;
+return`<div class="item"><h3>${esc(title(e,m))}</h3><div class="meta">${e[m.d]&&m.id!=='balance'?chip(fmtDate(e[m.d]),'date'):''}${amt}${m.m.map(k=>chip(e[k])).join('')}${e.sample?chip('Sample','date'):''}</div>
+${prog?`<div class="hrow"><span>Progress</span>${bar(e.progress)}<span class="n">${+e.progress||0}%</span></div>`:''}${bal}${ex?`<p>${esc(ex.length>260?ex.slice(0,260)+'…':ex)}</p>`:''}${e.next?`<p><b>Next:</b> ${esc(e.next)}</p>`:''}
+<div class="acts"><button class="btn ghost small" data-act="edit" data-id="${esc(e.id)}">Edit</button>${link}${copy}${del}</div></div>`}
+
+function summary(m){const all=of(m.id);
+if(m.id==='finance'){const mo=iso().slice(0,7),f=all.filter(e=>(e.date||'').startsWith(mo)),sum=t=>f.filter(e=>e.type===t).reduce((s,e)=>s+(+e.amount||0),0);
+const cats={};f.filter(e=>e.type==='Expense').forEach(e=>{const c=e.category||'Other';cats[c]=(cats[c]||0)+(+e.amount||0)});const mx=Math.max(1,...Object.values(cats));
+const months=[...Array(6)].map((_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-5+i);const k=iso(d).slice(0,7),r=all.filter(e=>(e.date||'').startsWith(k));const net=r.reduce((s,e)=>s+(e.type==='Income'?1:e.type==='Expense'?-1:0)*(+e.amount||0),0);return{k:d.toLocaleDateString(undefined,{month:'short'}),net}});const mm=Math.max(1,...months.map(x=>Math.abs(x.net)));
+return`<div class="metrics"><div class="card metric"><b>${esc(money(sum('Income')))}</b><span>Income this month</span></div><div class="card metric"><b>${esc(money(sum('Expense')))}</b><span>Spent this month</span></div><div class="card metric"><b>${esc(money(sum('Saving')+sum('Investment')))}</b><span>Saved and invested</span></div><div class="card metric"><b>${esc(money(sum('Income')-sum('Expense')))}</b><span>Net this month</span></div></div>
+<div class="cols2"><div class="card"><h2>Spending by category</h2>${Object.keys(cats).length?Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="hrow"><span>${esc(c)}</span>${bar(v/mx*100,'acc')}<span class="n">${esc(Math.round(v/mx*100))}%</span></div>`).join(''):'<div class="empty">No spending this month.</div>'}</div>
+<div class="card"><h2>Net cash flow, 6 months</h2>${months.map(x=>`<div class="hrow"><span>${esc(x.k)}</span>${bar(Math.abs(x.net)/mm*100,x.net<0?'acc':'')}<span class="n">${x.net<0?'−':''}${esc(Math.round(Math.abs(x.net)/mm*100))}%</span></div>`).join('')}<p class="note">Bars are relative to the largest month; amber means more out than in.</p></div></div>`}
+if(m.id==='balance'){const l=all.sort(byDate(m))[0];if(!l)return'';const av=(A.reduce((s,_,i)=>s+(+l['a'+i]||0),0)/A.length).toFixed(1);
+return`<div class="card" style="margin-bottom:20px"><h2>Latest check-in · ${esc(fmtDate(l.date))} · average ${av} of 10</h2>${A.map((a,i)=>`<div class="hrow"><span>${esc(a)}</span>${bar((+l['a'+i]||0)*10,(+l['a'+i]||0)<5?'acc':'')}<span class="n">${esc(l['a'+i]||'–')}</span></div>`).join('')}<p class="note">Amber marks areas under 5 that may need attention.</p></div>`}
+if(m.id==='goals'||m.id==='projects'||m.id==='learning'){const a=all.filter(e=>(+e.progress||0)<100&&e.status!=='Done');if(!a.length)return'';const av=Math.round(a.reduce((s,e)=>s+(+e.progress||0),0)/a.length);
+return`<div class="metrics"><div class="card metric"><b>${a.length}</b><span>In progress</span></div><div class="card metric"><b>${av}%</b><span>Average progress</span>${bar(av)}</div><div class="card metric"><b>${all.length-a.length}</b><span>Completed</span></div></div>`}
+return''}
+
+function moduleView(m){let all=of(m.id).sort(byDate(m));const q=ui.filter.toLowerCase();if(q)all=all.filter(e=>JSON.stringify(e).toLowerCase().includes(q));
+let list;
+if(m.id==='planner'){const t=iso(),g={Overdue:[],Today:[],Upcoming:[],'No date':[],Done:[]};all.forEach(e=>g[e.done?'Done':!e.date?'No date':e.date<t?'Overdue':e.date===t?'Today':'Upcoming'].push(e));g.Upcoming.reverse();
+list=`<div class="card">${Object.entries(g).filter(([,v])=>v.length).map(([k,v])=>`<div class="sec ${k==='Overdue'?'od':''}">${k} · ${v.length}</div>${v.slice(0,k==='Done'?15:200).map(taskRow).join('')}`).join('')||'<div class="empty">No tasks yet.</div>'}</div>`}
+else list=`<div class="list">${all.map(e=>itemHTML(e,m)).join('')||'<div class="empty">No entries yet. Add your first one with the form.</div>'}</div>`;
+return`<h1>${esc(m.n)}</h1><p class="sub">${esc(m.s)}</p>${summary(m)}<div class="cols">${formHTML(m)}<div><input class="search filter" type="search" id="filter" placeholder="Filter ${esc(m.n.toLowerCase())}" value="${esc(ui.filter)}" aria-label="Filter">${list}</div></div>`}
+
+function dated(){const out=[];for(const e of S.entries){const m=MOD[e.mod];if(m&&m.d&&e[m.d])out.push({date:e[m.d],e,m})}return out}
+function calendar(){const [y,mo]=ui.month.split('-').map(Number),first=new Date(y,mo-1,1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
+const items=dated(),by={};items.forEach(x=>(by[x.date]=by[x.date]||[]).push(x));let cells='';
+for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d),its=by[k]||[];
+cells+=`<button class="day ${d.getMonth()!==mo-1?'out':''} ${k===iso()?'today':''} ${k===ui.day?'sel':''} ${its.length?'has':''}" data-act="day" data-d="${k}" aria-label="${esc(fmtDate(k))}, ${its.length} items"><span class="dn">${d.getDate()}</span>${its.slice(0,3).map(x=>`<span class="ev">${esc(title(x.e,x.m))}</span>`).join('')}${its.length>3?`<span class="note">+${its.length-3}</span>`:''}</button>`}
+const sel=(by[ui.day]||[]);
+return`<h1>Calendar</h1><p class="sub">Everything with a date, from every section.</p><div class="btns" style="margin-bottom:12px;align-items:center"><button class="btn ghost small" data-act="mon" data-n="-1">Previous</button><h2 style="margin:0 8px">${esc(first.toLocaleDateString(undefined,{month:'long',year:'numeric'}))}</h2><button class="btn ghost small" data-act="mon" data-n="1">Next</button><button class="btn ghost small" data-act="mon" data-n="0">Today</button></div>
+<div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="dh">${d}</div>`).join('')}${cells}</div>
+<div class="card" style="margin-top:18px"><h2>${esc(fmtDate(ui.day))}</h2>${sel.length?sel.map(x=>`<div class="task"><div class="tt"><b>${esc(title(x.e,x.m))}</b><div class="meta">${chip(x.m.n)}${x.e.done?chip('Done','date'):''}</div></div><button class="btn ghost small" data-act="edit" data-id="${esc(x.e.id)}">Open</button></div>`).join(''):'<div class="empty">Nothing on this day.</div>'}</div>`}
+
+function searchView(){const q=ui.q.toLowerCase().trim(),r=S.entries.filter(e=>JSON.stringify(e).toLowerCase().includes(q)).slice(0,100);
+return`<h1>Search</h1><p class="sub">${r.length} result${r.length===1?'':'s'} for “${esc(ui.q)}”</p><div class="card">${r.map(e=>`<div class="task"><div class="tt"><b>${esc(title(e))}</b><div class="meta">${chip(MOD[e.mod].n)}${chip(fmtDate(e[MOD[e.mod].d]),'date')}</div></div><button class="btn ghost small" data-act="edit" data-id="${esc(e.id)}">Open</button></div>`).join('')||'<div class="empty">Nothing found.</div>'}</div>`}
+
+function dataView(){const n=S.entries.length,smp=S.entries.filter(e=>e.sample).length,pend=dirty.size+gone.size;
+return`<h1>Data & backups</h1><p class="sub">Your records are stored in your own Supabase database and saved within a second of each change. Download a backup now and then so you always have a copy of your own.</p>
+<div class="metrics"><div class="card metric"><b>${n}</b><span>Records stored</span></div><div class="card metric"><b>${pend}</b><span>Changes waiting to save</span>${pend?'<button class="btn small" data-act="retry" style="margin-top:8px">Save now</button>':''}</div></div>
+<div class="cols2"><div class="card"><h2>Back up</h2><p class="note">A JSON file holds all your records. Keep copies somewhere safe, such as Google Drive.</p><div class="btns"><button class="btn" data-act="exp">Download JSON backup</button><button class="btn ghost" data-act="copyjson">Copy JSON</button></div>
+<h2 style="margin-top:22px">Restore</h2><label class="note" style="display:block;margin-bottom:10px">Choose a JSON backup file, including one from the earlier Life OS page <input type="file" id="imp" accept=".json,application/json" style="display:block;margin-top:6px"></label><div class="btns"><button class="btn ghost small" data-act="imp" data-how="merge">Merge into current data</button><button class="btn ghost small" data-act="imp" data-how="replace">Replace all data</button></div></div>
+<div class="card"><h2>Account</h2><p class="note">Signed in as ${esc(user&&user.email)}</p><div class="btns"><button class="btn ghost" data-act="signout">Sign out</button><button class="btn ghost" data-act="reconfig">Change database</button></div>
+<h2 style="margin-top:22px">Settings</h2><form data-form="settings"><label><span>Currency code</span><input type="text" name="currency" value="${esc(S.settings.currency)}" maxlength="3" placeholder="VND, USD, EUR"></label><button class="btn">Save settings</button></form>
+${smp?`<h2 style="margin-top:22px">Sample data</h2><p class="note">${smp} sample entries came in with a backup.</p><button class="btn ghost" data-act="clearsample">Remove sample entries</button>`:''}</div></div>${ui.msg?`<div class="banner">${esc(ui.msg)}</div>`:''}`}
+/* ---------- events ---------- */
+function go(mod){if(location.hash.slice(1)!==mod)location.hash=mod;else render();scrollTo(0,0)}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+async function signOut(){if(dirty.size||gone.size)await flush();if(dirty.size||gone.size){ui.msg='Some changes are not saved yet. Reconnect to the internet before signing out.';render();return}
+  try{await sb.auth.signOut()}catch(e){}LS.del(PK);user=null;S={settings:{currency:'VND'},entries:[]};location.hash='';loginScreen()}
+root.addEventListener('click',async ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+if(a==='menu'){$('#app-shell').classList.add('open');return}if(a==='close'){$('#app-shell').classList.remove('open');return}
+if(a==='copysql'){try{await navigator.clipboard.writeText(SQL);b.textContent='Copied'}catch(e){b.textContent='Select the text above and copy it'}return}
+if(a==='reconfig'){LS.del(DBK);try{sb&&await sb.auth.signOut()}catch(e){}sb=null;user=null;setupScreen();return}
+if(a==='reload'){boot();return}
+if(a==='signout'){signOut();return}
+if(a==='retry'){flush();return}
+if(a==='toggle'){const e=S.entries.find(x=>x.id===id);if(e){e.done=!e.done;e.updated=new Date().toISOString();touch(e.id);commit()}return}
+if(a==='edit'){const e=S.entries.find(x=>x.id===id);if(!e)return;ui.edit={mod:e.mod,id};ui.q='';const q=$('#q');if(q)q.value='';go(e.mod);return}
+if(a==='cancel'){ui.edit=null;render();return}
+if(a==='del'){ui.del=id;render();return}if(a==='delno'){ui.del=null;render();return}
+if(a==='delyes'){S.entries=S.entries.filter(x=>x.id!==id);drop(id);ui.del=null;if(ui.edit&&ui.edit.id===id)ui.edit=null;commit();return}
+if(a==='day'){ui.day=b.dataset.d;render();return}
+if(a==='mon'){const n=+b.dataset.n;if(!n){ui.month=iso().slice(0,7);ui.day=iso()}else{const [y,m]=ui.month.split('-').map(Number),d=new Date(y,m-1+n,1);ui.month=iso(d).slice(0,7)}render();return}
+if(a==='clearsample'){const ids=S.entries.filter(e=>e.sample).map(e=>e.id);S.entries=S.entries.filter(e=>!e.sample);drop(...ids);commit();return}
+if(a==='copyhtml'||a==='copyjson'){const e=S.entries.find(x=>x.id===id);try{await navigator.clipboard.writeText(a==='copyjson'?JSON.stringify({version:1,settings:S.settings,entries:S.entries},null,2):e.html);b.textContent='Copied'}catch(err){b.textContent='Copy blocked'}return}
+if(a==='exp'){download('lifeos-backup-'+iso()+'.json',JSON.stringify({version:1,exported:new Date().toISOString(),settings:S.settings,entries:S.entries},null,2),'application/json');return}
+if(a==='imp'){const f=$('#imp').files[0];if(!f){ui.msg='Choose a backup file first.';render();return}
+try{const d=JSON.parse(await f.text());if(!Array.isArray(d.entries))throw 0;const ok=d.entries.filter(e=>e&&e.id&&MOD[e.mod]&&!MOD[e.mod].sp);
+if(b.dataset.how==='replace'){drop(...S.entries.map(e=>e.id).filter(i=>!ok.some(o=>o.id===i)));S.entries=ok;if(d.settings){S.settings={currency:'VND',...d.settings};touch(SETID());setNF()}}
+else{ok.forEach(e=>{const i=S.entries.findIndex(x=>x.id===e.id);if(i>=0)S.entries[i]=e;else S.entries.push(e)})}
+touch(...ok.map(e=>e.id));ui.msg=`Imported ${ok.length} records.`;commit()}catch(err){ui.msg='That file is not a Life OS backup.';render()}return}});
+root.addEventListener('input',ev=>{const t=ev.target;
+if(t.id==='q'){ui.q=t.value;clearTimeout(t._t);t._t=setTimeout(render,150);return}
+if(t.id==='filter'){ui.filter=t.value;const p=t.selectionStart;render();const f=$('#filter');f.focus();f.setSelectionRange(p,p);return}
+if(t.dataset.act==='range'){t.previousElementSibling.querySelector('output').textContent=t.value}});
+root.addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,k=f.dataset.form,now=new Date().toISOString(),E=f.elements;
+if(k==='setup'){const url=E.url.value.trim().replace(/\/+$/,''),key=E.key.value.trim();if(!/^https:\/\//.test(url))return setupScreen('The Project URL should start with https://');LS.set(DBK,{url,key});boot();return}
+if(k==='login'){const up=ev.submitter&&ev.submitter.value==='up',btns=f.querySelectorAll('button');btns.forEach(x=>x.disabled=true);
+  const cred={email:E.email.value.trim(),password:E.password.value};
+  try{if(up){const {data,error}=await sb.auth.signUp(cred);if(error)return loginScreen(error.message);if(!data.session)return loginScreen('Account created. Open the confirmation email from Supabase, then come back and sign in.');user=data.session.user}
+    else{const {data,error}=await sb.auth.signInWithPassword(cred);if(error)return loginScreen(/confirm/i.test(error.message)?'Please confirm your email first (check your inbox), then sign in.':error.message);user=data.user}
+    await start()}catch(e){loginScreen('Could not reach your database. Check the connection and try again.')}return}
+if(k==='quick'){const v=E.title.value.trim();if(!v)return;const id=uid();S.entries.push({id,mod:'planner',created:now,title:v,date:iso(),priority:'Medium'});touch(id);commit();return}
+if(k==='settings'){S.settings.currency=E.currency.value.trim().toUpperCase()||'VND';setNF();touch(SETID());ui.msg='Settings saved.';commit();return}
+if(k==='entry'){const m=MOD[f.dataset.mod],o={};m.f.forEach(x=>{const el=E['f_'+x.k];if(el)o[x.k]=el.value.trim()});
+if(ui.edit&&ui.edit.mod===m.id){const e=S.entries.find(x=>x.id===ui.edit.id);if(e){Object.assign(e,o,{updated:now});delete e.sample;touch(e.id)}ui.edit=null}
+else{const id=uid();S.entries.push({id,mod:m.id,created:now,...o});touch(id)}commit()}});
+addEventListener('hashchange',()=>{if(!built)return;ui.filter='';ui.del=null;if(ui.edit&&ui.edit.mod!==cur())ui.edit=null;const s=$('#app-shell');if(s)s.classList.remove('open');render()});
+addEventListener('online',()=>{if(user)flush()});
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!built||!user||dirty.size||gone.size||flushing||ui.edit)return;
+  if([...document.querySelectorAll('form[data-form=entry] textarea,form[data-form=entry] input[type=text],form[data-form=entry] input[type=number],form.quick input')].some(i=>i.value))return;
+  const r=await loadAll();if(!r.error&&built&&!dirty.size&&!gone.size)render()});
+boot();
+}
+</script></body></html>
