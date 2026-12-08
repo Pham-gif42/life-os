@@ -65,6 +65,10 @@ h3{font-size:16px;margin:0}
 /* building blocks */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
 .card+.card{margin-top:16px}
+.grid>.card+.card,.grid>*+.card{margin-top:0}
+.saved-text{white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere}
+.rvq h3{font-size:16px;font-weight:700}
+.daylist .task .tt p{margin:6px 0 0}
 .grid{display:grid;gap:16px}
 .g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 .g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
@@ -574,7 +578,7 @@ function seedV2(){
 const ui={week:monday(),month:today().slice(0,7),year:String(new Date().getFullYear()),calView:'month',calMonth:today().slice(0,7),calDay:today(),
   taskView:'today',q:'',sheet:null,menu:null,areaTab:{},kh:{q:'',coll:'',type:'',tag:'',fav:false,added:'',sort:'added'},arrange:false,
   rv:{weekly:monday(),monthly:today().slice(0,7),annual:String(new Date().getFullYear())},goalYear:String(new Date().getFullYear()),
-  finMonth:today().slice(0,7),finYear:String(new Date().getFullYear()),recKind:'',preview:{},toast:''};
+  finMonth:today().slice(0,7),rvEdit:{},rvDraft:{},dayPanel:null,finYear:String(new Date().getFullYear()),recKind:'',preview:{},toast:''};
 const root=$('#root');
 const VIEWS={};
 const MODULES=[['dashboard','Dashboard','grid'],['goals','Goals & Vision','target'],['planner','Planner','calendar'],['areas','Life Areas','layers'],['kh','Knowledge Hub','book'],['review','Reflection & Review','reflect']];
@@ -594,14 +598,15 @@ function shell(){const m=MODOF[route()[0]]||route()[0];
   <label class="gsearch">${ic('search','s')}<input type="search" id="q" placeholder="Search everything" value="${esc(ui.q)}" aria-label="Search everything" autocomplete="off"></label>
   <span class="status" id="status"></span>
   <div class="pop"><button class="btn sm" data-act="capture-menu" aria-label="Quick capture">${ic('plus','s')}<span>New</span></button><div id="capmenu"></div></div></header>
-  <section class="view" id="view"></section></main></div><div id="sheet"></div>${ui.toast?`<div class="toast">${esc(ui.toast)}</div>`:''}`}
+  <section class="view" id="view"></section></main></div><div id="daypanel"></div><div id="sheet"></div>${ui.toast?`<div class="toast">${esc(ui.toast)}</div>`:''}`}
 function updateNav(){const m=MODOF[route()[0]]||route()[0];document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href').slice(1)===m));
   const sh=$('#shell');if(sh){sh.classList.toggle('rail',!!cfg().rail);sh.classList.remove('open')}}
 function render(){if(!user)return;applyTheme();
   if(!built){root.innerHTML=shell();built=true}else updateNav();
   const r=route();let h='';
   try{h=ui.q.trim()?searchView():(VIEWS[r[0]]||VIEWS.dashboard)(r)}catch(e){console.error(e);h=`<div class="banner">Something went wrong showing this page: ${esc(e.message)}. Your data is safe. <a href="#dashboard">Go to Dashboard</a></div>`}
-  $('#view').innerHTML=h;afterRender();renderSheet()}
+  $('#view').innerHTML=h;afterRender();renderDay();renderSheet()}
+function renderDay(){const el=$('#daypanel');if(!el)return;if(!ui.dayPanel||route()[0]!=='planner'){el.innerHTML='';ui.dayPanel=null;if(!ui.sheet)document.body.style.overflow='';return}el.innerHTML=dayPanelHTML();document.body.style.overflow='hidden'}
 function afterRender(){resolveAttImages();}
 function toast(t){ui.toast=t;const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>{el.remove();ui.toast=''},2600)}
 
@@ -758,7 +763,7 @@ function weekView(t){const wk=ui.week,td=today(),plan=get(weekId(wk))||{};const 
    <div style="margin-top:12px">${prog(tasks.length?done/tasks.length*100:0)}</div><p class="note">Task completion rate. Goal achievement is tracked separately: mark a goal “Achieved” when it is truly done.</p></div></div>
   <div class="card" style="margin-top:16px"><div class="head" style="margin:0 0 8px"><h2 style="margin:0">Weekly goals</h2>${btn('new','Add',`data-type="wgoal" data-week="${wk}"`,'ghost sm')}</div>
    ${wgs.length?wgs.map(w=>{const ts=wgTasks(w),dn=ts.filter(x=>x.status==='Done').length;return`<div class="task"><button class="btn ghost icon" data-act="wg-top" data-id="${esc(w.id)}" aria-label="${w.top?'Remove from top three':'Mark as top three'}" style="color:${w.top?'var(--brass)':'var(--muted)'}">${w.top?'★':'☆'}</button><div class="tt" data-act="open" data-id="${esc(w.id)}"><b>${esc(w.title)}</b><div class="meta">${chip(w.status||'Planned',w.status==='Achieved'?'':'o')}${w.priority?chip(w.priority,w.priority==='High'?'w':'o'):''}${areaChip(areaOf(w))}${w.parent&&get(w.parent)?chip('↑ '+title(get(w.parent)),'o'):''}${chip(dn+'/'+ts.length+' tasks','o')}</div><div style="margin-top:6px;max-width:320px">${prog(wgProgress(w))}</div></div>${w.status!=='Achieved'?`<button class="btn ghost sm" data-act="wg-status" data-v="Achieved" data-id="${esc(w.id)}">${ic('check','s')} Achieved</button>`:''}</div>`}).join(''):empty('Set two or three weekly goals. Star the ones that matter most.')}</div>
-  <h2 style="margin:22px 0 10px">Schedule</h2><div class="board">${days.map(d=>{const ts=tasks.filter(x=>x.date===d).sort((a,b)=>(a.status==='Done')-(b.status==='Done'));return`<div class="daycol ${d===td?'today':''}"><h4><span>${esc(fmtDay(d))}</span><button class="btn ghost icon" style="width:30px;min-height:30px" data-act="new" data-type="task" data-date="${d}" aria-label="Add task on ${esc(fmtDay(d))}">${ic('plus','s')}</button></h4>${ts.map(x=>`<div class="mini ${x.status==='Done'?'done':''}"><input type="checkbox" data-act="t-toggle" data-id="${esc(x.id)}" ${x.status==='Done'?'checked':''} aria-label="Done"><span data-act="open" data-id="${esc(x.id)}" style="flex:1">${esc(x.title)}</span></div>`).join('')||'<span class="note">—</span>'}</div>`}).join('')}</div>`}
+  <h2 style="margin:22px 0 10px">Schedule</h2><div class="board">${days.map(d=>{const ts=tasks.filter(x=>x.date===d).sort((a,b)=>(a.status==='Done')-(b.status==='Done'));return`<div class="daycol ${d===td?'today':''}"><h4><span>${esc(fmtDate(d,{weekday:'short'}))} <b style="color:var(--ink)">${+d.slice(8)}</b></span><button class="btn ghost icon" style="width:30px;min-height:30px" data-act="new" data-type="task" data-date="${d}" aria-label="Add task on ${esc(fmtDay(d))}">${ic('plus','s')}</button></h4>${ts.map(x=>`<div class="mini ${x.status==='Done'?'done':''}"><input type="checkbox" data-act="t-toggle" data-id="${esc(x.id)}" ${x.status==='Done'?'checked':''} aria-label="Done"><span data-act="open" data-id="${esc(x.id)}" style="flex:1">${esc(x.title)}</span></div>`).join('')||'<span class="note">—</span>'}</div>`}).join('')}</div>`}
 function tasksView(t){const v=ui.taskView,td=today();let list=all('task').filter(x=>!x.archived),body='';
   const views=[['today','Today'],['upcoming','Upcoming'],['ongoing','Ongoing'],['done','Done'],['all','All tasks']];
   const sect=(label,items,cls='')=>items.length?`<div class="sec ${cls}">${label} · ${items.length}</div>${items.map(taskRow).join('')}`:'';
@@ -779,19 +784,32 @@ function calItems(){const out=[];
   all('goal').forEach(g=>{if(g.target&&g.status!=='Archived')out.push({d:g.target,id:g.id,l:'◉ '+g.title,k:'goal'})});
   all('rec').forEach(r=>{if(r.date)out.push({d:r.date,id:r.id,l:r.title,k:'rec'})});
   return out}
+function dayTask(t){return`<div class="task ${t.status==='Done'?'done':''}"><input class="ck" type="checkbox" data-act="t-toggle" data-id="${esc(t.id)}" ${t.status==='Done'?'checked':''} aria-label="Mark done"><div class="tt" data-act="open" data-id="${esc(t.id)}"><b>${esc(t.title)}</b><div class="meta">${chip(t.status||'To do',t.status==='Done'?'':'o')}${t.priority?chip(t.priority,t.priority==='High'?'w':'o'):''}${t.due?chip('Due '+fmtDate(t.due),'b'):''}${areaChip(areaOf(t))}${t.wgoalId&&get(t.wgoalId)?chip('◎ '+title(get(t.wgoalId)),'o'):''}${t.projectId&&get(t.projectId)?chip('▣ '+title(get(t.projectId)),'o'):''}${t.recur?chip('↻ repeats','o'):''}</div>${t.notes?`<p class="note saved-text">${esc(t.notes.slice(0,400))}</p>`:''}</div></div>`}
+function dayPanelHTML(){const d=ui.dayPanel,items=calItems().filter(x=>x.d===d);
+  const tasks=items.filter(x=>x.k==='task').map(x=>get(x.id)).filter(Boolean).sort((a,b)=>(a.status==='Done')-(b.status==='Done')||PRIORITY.indexOf(a.priority||'Medium')-PRIORITY.indexOf(b.priority||'Medium'));
+  const due=all('task').filter(t=>!t.archived&&t.due===d&&t.date!==d),done=tasks.filter(t=>t.status==='Done').length;
+  const recs=items.filter(x=>x.k==='rec').map(x=>get(x.id)).filter(Boolean),dl=items.filter(x=>x.k==='project'||x.k==='goal').map(x=>get(x.id)).filter(Boolean);
+  const wgs=all('wgoal').filter(w=>w.week===monday(d));
+  return`<div class="sheet-wrap" data-act="day-bg"><div class="sheet daylist" role="dialog" aria-modal="true" aria-label="Day details">
+  <header><button class="btn ghost icon" data-act="day-nav" data-n="-1" aria-label="Previous day">${ic('left')}</button><h2 style="text-align:center">${esc(fmtDate(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</h2><button class="btn ghost icon" data-act="day-nav" data-n="1" aria-label="Next day">${ic('right')}</button><button class="btn ghost icon" data-act="day-close" aria-label="Close">${ic('x')}</button></header>
+  <div class="body">${d===today()?chip('Today','b'):''}
+   <div class="card"><div class="head" style="margin:0 0 6px;align-items:center"><h2 style="margin:0">Tasks</h2>${btn('new',ic('plus','s')+' Add task',`data-type="task" data-date="${d}"`,'sm')}</div>
+    ${tasks.length?`<div class="prog" style="margin:4px 0 8px">${bar(done/tasks.length*100)}<span class="n">${done}/${tasks.length}</span></div>${tasks.map(dayTask).join('')}`:empty('No tasks scheduled for this day.')}
+    ${due.length?`<h3 class="sec">Due this day</h3>${due.map(dayTask).join('')}`:''}</div>
+   ${recs.length?`<div class="card"><h2>Appointments, events & records</h2>${recs.map(r=>`<div class="task"><div class="tt" data-act="open" data-id="${esc(r.id)}"><b>${esc(r.title)}</b><div class="meta">${chip(r.kind)}${areaChip(areaOf(r))}${r.status?chip(r.status,'o'):''}${r.value?chip(r.value,'o'):''}${r.org?chip(r.org,'o'):''}${r.end?chip('until '+fmtDate(r.end),'o'):''}</div>${r.notes?`<p class="note saved-text">${esc(plain(r.notes).slice(0,300))}</p>`:''}</div></div>`).join('')}</div>`:''}
+   ${dl.length?`<div class="card"><h2>Deadlines</h2>${dl.map(r=>`<div class="task"><div class="tt" data-act="open" data-id="${esc(r.id)}"><b>${esc(title(r))}</b><div class="meta">${chip(r.mod==='project'?'Project deadline':'Goal target date','b')}${chip(r.status,'o')}</div><div style="margin-top:6px;max-width:320px">${prog(r.mod==='project'?projectProgress(r):goalProgress(r))}</div></div></div>`).join('')}</div>`:''}
+   ${wgs.length?`<div class="card"><h2>This week’s goals</h2>${wgs.map(w=>`<div class="task"><div class="tt" data-act="open" data-id="${esc(w.id)}"><b>${w.top?'<span style="color:var(--brass)">★</span> ':''}${esc(w.title)}</b><div class="meta">${chip(w.status||'Planned',w.status==='Achieved'?'':'o')}</div><div style="margin-top:6px;max-width:320px">${prog(wgProgress(w))}</div></div></div>`).join('')}</div>`:''}
+  </div></div></div>`}
 function calendarView(t){const items=calItems(),by={};items.forEach(x=>(by[x.d]=by[x.d]||[]).push(x));const td=today();
   const cell=(d,out)=>{const its=by[d]||[];return`<button class="day ${out?'out':''} ${d===td?'today':''} ${d===ui.calDay?'sel':''} ${its.length?'has':''}" data-act="cal-day" data-d="${d}" aria-label="${esc(fmtDay(d))}, ${its.length} items"><span class="dn">${+d.slice(8)}</span>${its.slice(0,3).map(x=>`<span class="ev k-${x.k}">${esc(x.l)}</span>`).join('')}${its.length>3?`<span class="note">+${its.length-3}</span>`:''}</button>`};
   let grid='',label='';
   if(ui.calView==='month'){const [y,m]=ui.calMonth.split('-').map(Number),first=iso(new Date(y,m-1,1)),start=monday(first);label=monthLabel(ui.calMonth);
     for(let i=0;i<42;i++){const d=addDays(start,i);grid+=cell(d,d.slice(0,7)!==ui.calMonth)}}
   else{const s=monday(ui.calDay);label=weekLabel(s);for(let i=0;i<7;i++)grid+=cell(addDays(s,i),false)}
-  const sel=(by[ui.calDay]||[]);
   return head('Planner','')+t+`<div class="btns" style="margin-bottom:12px"><button class="btn ghost icon" data-act="cal-nav" data-n="-1" aria-label="Previous">${ic('left')}</button><h2 style="margin:0 6px">${esc(label)}</h2><button class="btn ghost icon" data-act="cal-nav" data-n="1" aria-label="Next">${ic('right')}</button>${btn('cal-nav','Today','data-n="0"','ghost sm')}
   <nav class="tabs" style="margin:0 0 0 auto"><button data-act="cal-view" data-v="month" class="${ui.calView==='month'?'on':''}">Month</button><button data-act="cal-view" data-v="week" class="${ui.calView==='week'?'on':''}">Week</button></nav></div>
   <div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="dh">${d}</div>`).join('')}${grid}</div>
-  <div class="card" style="margin-top:16px"><div class="head" style="margin:0 0 6px"><h2 style="margin:0">${esc(fmtDay(ui.calDay))}</h2>${btn('new','Add task',`data-type="task" data-date="${ui.calDay}"`,'ghost sm')}</div>
-  ${sel.length?sel.map(x=>{const r=get(x.id);return x.k==='task'&&r?taskRow(r):`<div class="task"><div class="tt" data-act="open" data-id="${esc(x.id)}"><b>${esc(x.l)}</b><div class="meta">${chip({wgoal:'Weekly goal (week starts)',project:'Project deadline',goal:'Goal target date',rec:r?r.kind:'Record'}[x.k],'o')}</div></div></div>`}).join(''):empty('Nothing on this day.')}</div>
-  <p class="note">The calendar shows tasks, weekly goals, project deadlines, goal target dates and dated records (appointments, events, trips) from the rest of Life OS. Tap any item to open the original.</p>`}
+  <p class="note" style="margin-top:14px"><b>Tap any day to see everything planned for it.</b> The calendar shows tasks, weekly goals, project deadlines, goal target dates and dated records (appointments, events, trips) from the rest of Life OS. Tap any item to open the original.</p>`}
 
 /* ================= Life Areas ================= */
 VIEWS.areas=()=>{const list=areas();const td=today();
@@ -961,7 +979,12 @@ const RV_FIELDS={
 const rvId=(per,key)=>'review-'+user.id.slice(0,8)+'-'+per[0]+'-'+key;
 function reviewRec(per,key){return get(rvId(per,key))||all('review').find(r=>r.period===per&&r.key===key)}
 function rvFields(per,key){const r=reviewRec(per,key)||{};const legacy=r.legacyPeriod?`<p class="note">Imported from version 1 (${esc(r.legacyPeriod)} review).</p>`:'';
-  return`<div class="card"><h2>Reflection</h2><p class="note">All optional. Saved as you type.</p>${legacy}${RV_FIELDS[per].map(([k,l])=>`<label class="f"><span>${l}</span><textarea data-live="review" data-per="${per}" data-key="${esc(key)}" data-f="${k}">${esc(r[k]||'')}</textarea></label>`).join('')}</div>`}
+  const n=RV_FIELDS[per].filter(([k])=>r[k]).length;
+  return`<div class="card"><h2 style="margin-bottom:4px">Reflection</h2><p class="note" style="margin:0">Answer any question you like and save each one on its own. ${n}/${RV_FIELDS[per].length} answered.</p>${legacy}</div>`+RV_FIELDS[per].map(([k,l])=>rvQ(per,key,r,k,l)).join('')}
+function rvQ(per,key,r,k,l){const dk=per+'|'+key+'|'+k,saved=r[k]||'',editing=ui.rvEdit[dk]||!saved,draft=ui.rvDraft[dk];
+  if(!editing)return`<div class="card rvq"><div class="head" style="margin:0 0 8px;align-items:center"><h3>${esc(l)}</h3><button class="btn ghost sm" data-act="rv-edit" data-dk="${esc(dk)}">${ic('edit','s')} Edit</button></div><div class="saved-text">${esc(saved)}</div><p class="note" style="margin:10px 0 0;color:var(--accent)">${ic('check','s')} Saved${r[k+'At']?' · '+esc(new Date(r[k+'At']).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):''}</p></div>`;
+  return`<div class="card rvq"><label class="f" style="margin:0"><span style="font-size:16px">${esc(l)}</span><textarea data-rvd="${esc(dk)}" rows="4">${esc(draft??saved)}</textarea></label>
+  <div class="btns" style="margin-top:10px"><button class="btn sm" data-act="rv-save" data-dk="${esc(dk)}">${ic('check','s')} Save</button>${saved?`<button class="btn ghost sm" data-act="rv-cancel" data-dk="${esc(dk)}">Cancel</button>`:''}<span class="note rv-state">${draft!=null&&draft!==saved?'Not saved yet':''}</span></div></div>`}
 VIEWS.review=r=>{const sub=r[1]||'weekly';const t=tabs('review',[['weekly','Weekly Review'],['monthly','Monthly Review'],['annual','Annual Review'],['balance','Life Balance'],['journal','Personal Journal'],['decisions','Decision Journal']],sub);
   const H=head('Reflection & Review','Look back, learn, and choose what comes next. Nothing here is mandatory.');
   if(sub==='weekly')return H+t+weeklyReview();if(sub==='monthly')return H+t+monthlyReview();if(sub==='annual')return H+t+annualReview();
@@ -1142,9 +1165,9 @@ function sheetHTML(){const s=ui.sheet,v=s.val,fs=SCHEMA[s.type](v);const main=fs
   ${!s.isNew&&['task','wgoal'].includes(s.type)?`<button type="button" class="btn ghost" data-act="sheet-dup">Duplicate</button>`:''}
   ${!s.isNew&&s.type==='goal'?`<button type="button" class="btn ghost" data-act="sheet-status" data-v="Archived">Archive</button>`:''}
   ${!s.isNew&&!['area'].includes(s.type)?`<button type="button" class="btn danger" data-act="sheet-del" style="margin-left:auto">Delete</button>`:''}</footer></form></div>`}
-function renderSheet(){const el=$('#sheet');if(!el)return;if(!ui.sheet){el.innerHTML='';document.body.style.overflow='';return}
+function renderSheet(){const el=$('#sheet');if(!el)return;if(!ui.sheet){el.innerHTML='';document.body.style.overflow=ui.dayPanel?'hidden':'';return}
   const sc=el.querySelector('.body')?.scrollTop||0;el.innerHTML=sheetHTML();document.body.style.overflow='hidden';const b=el.querySelector('.body');if(b)b.scrollTop=sc}
-function closeSheetSilently(){ui.sheet=null;const el=$('#sheet');if(el)el.innerHTML='';document.body.style.overflow=''}
+function closeSheetSilently(){ui.sheet=null;const el=$('#sheet');if(el)el.innerHTML='';document.body.style.overflow=ui.dayPanel?'hidden':''}
 function openSheet(type,id,preset={}){
   let kind='';if(type==='idea'){type='knowledge';kind='idea';preset={ctype:'Idea',...preset}}
   const ex=id?get(id):null;if(id&&!ex)return;
@@ -1263,7 +1286,7 @@ function carryWgoal(id,to){const w=get(id);if(!w)return;const dest=to||addDays(w
 /* ================= events ================= */
 root.addEventListener('click',async ev=>{
   const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
-  if(a==='sheet-bg'&&ev.target!==b)return;
+  if((a==='sheet-bg'||a==='day-bg')&&ev.target!==b)return;
   if(b.tagName==='A'&&a!=='att-open')ev.preventDefault();
   if(a==='att-open')ev.preventDefault();
   switch(a){
@@ -1288,6 +1311,7 @@ root.addEventListener('click',async ev=>{
   case 'edit':{const r=get(id);if(r)openSheet(r.mod,id);return}
   case 'sheet-close':closeSheet();return;
   case 'sheet-bg':closeSheet();return;
+  case 'noop':return;
   case 'sheet-del':{const s=ui.sheet;if(await deleteRecord(s.val.id)){const t=s.type;closeSheetSilently();commit();if(['goal','project','knowledge','rec'].includes(t)&&route()[1]===s.val.id)history.back()}return}
   case 'sheet-dup':{const v=readSheet();closeSheetSilently();openSheet(v.mod||ui.sheet?.type||'task',null,{...JSON.parse(JSON.stringify(v)),id:uid(),title:(v.title||'')+' (copy)',status:v.mod==='wgoal'?'Planned':'To do',nextId:'',legacy:undefined,_legacySrc:undefined});return}
   case 'sheet-status':{const el=$('#sheet [name=f_status]');if(el)el.value=b.dataset.v;saveSheet();return}
@@ -1324,7 +1348,15 @@ root.addEventListener('click',async ev=>{
   case 'wg-top':{const w=get(id);patch(id,{top:!w.top});VER++;commit();return}
   case 'wg-status':patch(id,{status:b.dataset.v});VER++;commit();return;
   case 'wg-carry':carryWgoal(id,b.dataset.to);return;
-  case 'cal-day':ui.calDay=b.dataset.d;render();return;
+  case 'cal-day':ui.calDay=b.dataset.d;ui.dayPanel=b.dataset.d;render();return;
+  case 'day-close':ui.dayPanel=null;render();return;
+  case 'day-bg':ui.dayPanel=null;render();return;
+  case 'day-nav':ui.dayPanel=addDays(ui.dayPanel,+b.dataset.n);ui.calDay=ui.dayPanel;ui.calMonth=ui.dayPanel.slice(0,7);render();return;
+  case 'rv-edit':ui.rvEdit[b.dataset.dk]=true;render();setTimeout(()=>{const x=document.querySelector(`[data-rvd="${CSS.escape(b.dataset.dk)}"]`);if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}},30);return;
+  case 'rv-cancel':delete ui.rvEdit[b.dataset.dk];delete ui.rvDraft[b.dataset.dk];render();return;
+  case 'rv-save':{const dk=b.dataset.dk,[per,key,f]=dk.split('|');const ta=document.querySelector(`[data-rvd="${CSS.escape(dk)}"]`);const val=(ta?ta.value:ui.rvDraft[dk]||'').trim();
+    let r=reviewRec(per,key);if(!r)r=put({id:rvId(per,key),mod:'review',period:per,key,created:new Date().toISOString()});
+    r[f]=val;r[f+'At']=val?new Date().toISOString():'';r.updatedAt=new Date().toISOString();touch(r.id);delete ui.rvEdit[dk];delete ui.rvDraft[dk];VER++;commit();toast(val?'Saved':'Answer cleared');return}
   case 'cal-view':ui.calView=b.dataset.v;LS.set(UIK,{user:user.id,taskView:ui.taskView,calView:ui.calView});render();return;
   case 'cal-nav':{const n=+b.dataset.n;if(!n){ui.calMonth=today().slice(0,7);ui.calDay=today()}else if(ui.calView==='month'){const [y,m]=ui.calMonth.split('-').map(Number);ui.calMonth=iso(new Date(y,m-1+n,1)).slice(0,7)}else{ui.calDay=addDays(ui.calDay,7*n);ui.calMonth=ui.calDay.slice(0,7)}render();return}
   case 'goal-year':ui.goalYear=b.dataset.v;render();return;
@@ -1385,6 +1417,7 @@ root.addEventListener('change',async ev=>{const t=ev.target;
   if(t.dataset.attIn&&ui.sheet){await uploadFiles([...t.files]);t.value='';return}
   if(t.dataset.act==='tg-set'){const g=get(t.dataset.id);g.targets[+t.dataset.i].current=t.value;touch(g.id);VER++;commit();return}});
 root.addEventListener('input',ev=>{const t=ev.target;
+  if(t.dataset.rvd){ui.rvDraft[t.dataset.rvd]=t.value;const s=t.closest('.rvq')&&t.closest('.rvq').querySelector('.rv-state');if(s)s.textContent='Not saved yet';return}
   if(t.id==='q'){ui.q=t.value;clearTimeout(t._t);t._t=setTimeout(()=>{$('#view').innerHTML=ui.q.trim()?searchView():(VIEWS[route()[0]]||VIEWS.dashboard)(route());afterRender()},200);return}
   if(t.dataset.act==='range'){const o=t.closest('label').querySelector('output');if(o)o.textContent=t.value;return}
   if(t.dataset.relQ&&ui.sheet){readSheet();ui.sheet.relQ=t.value;renderSheet();const i=$('#sheet [data-rel-q]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}return}
@@ -1393,7 +1426,7 @@ root.addEventListener('input',ev=>{const t=ev.target;
   if(t.dataset.live==='review'){const per=t.dataset.per,key=t.dataset.key;let r=reviewRec(per,key);if(!r){r=put({id:rvId(per,key),mod:'review',period:per,key,created:new Date().toISOString()})}r[t.dataset.f]=t.value;r.updatedAt=new Date().toISOString();touch(r.id);VER++;commit({quiet:true});return}});
 root.addEventListener('keydown',ev=>{const t=ev.target;
   if(t.dataset&&t.dataset.tagIn&&(ev.key==='Enter'||ev.key===',')){ev.preventDefault();const v=t.value.trim().replace(/^#/,'');if(!v)return;readSheet();const l=ui.sheet.val.tagList=ui.sheet.val.tagList||[];if(!l.includes(v))l.push(v);renderSheet();const i=$('#sheet [data-tag-in]');if(i)i.focus();return}
-  if(ev.key==='Escape'){if(ui.sheet)closeSheet();else if(ui.menu){ui.menu=null;render()}}});
+  if(ev.key==='Escape'){if(ui.sheet)closeSheet();else if(ui.dayPanel){ui.dayPanel=null;render()}else if(ui.menu){ui.menu=null;render()}}});
 root.addEventListener('paste',ev=>{const t=ev.target;if(!(t.tagName==='TEXTAREA'&&t.dataset.md))return;const h=ev.clipboardData&&ev.clipboardData.getData('text/html');if(!h)return;
   const m=html2md(h);if(!m)return;ev.preventDefault();t.setRangeText(m,t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input',{bubbles:true}))});
 root.addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,k=f.dataset.form,E=f.elements;
@@ -1407,7 +1440,7 @@ root.addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,
 document.addEventListener('click',ev=>{if(ui.menu&&!ev.target.closest('.pop')){ui.menu=null;render()}const cm=$('#capmenu');if(cm&&cm.innerHTML&&!ev.target.closest('.pop'))cm.innerHTML=''},true);
 addEventListener('hashchange',()=>{if(!built)return;ui.menu=null;if(route()[0]!=='goals')ui.visionEdit=false;render();window.scrollTo(0,0)});
 addEventListener('online',()=>{if(user)flush()});
-addEventListener('beforeunload',ev=>{if(dirty.size||gone.size||sheetDirty()){ev.preventDefault();ev.returnValue=''}});
+addEventListener('beforeunload',ev=>{if(dirty.size||gone.size||sheetDirty()||Object.keys(ui.rvDraft).some(k=>ui.rvDraft[k].trim())){ev.preventDefault();ev.returnValue=''}});
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!built||!user||dirty.size||gone.size||flushing||ui.sheet||ui.visionEdit)return;
   if(document.activeElement&&/TEXTAREA|INPUT/.test(document.activeElement.tagName))return;const r=await loadAll();if(!r.error&&built&&!dirty.size&&!gone.size&&!ui.sheet)render()});
 
