@@ -248,6 +248,34 @@ pre.sql{background:var(--card2);border:1px solid var(--line);border-radius:9px;p
 .bclose{position:absolute;top:-14px;right:-14px;z-index:2;background:#f7f0de;color:#2b2118;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 @media(max-width:760px){.obook{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;height:100%}.page.l{max-height:34vh;border-radius:6px 6px 0 0;box-shadow:inset 0 -18px 22px -16px rgba(70,45,15,.45)}.page.r{border-radius:0 0 6px 6px;box-shadow:none}.btitle{font-size:26px}.bclose{top:6px;right:6px}}
 @media(prefers-reduced-motion:reduce){.obook{animation:none}.libsvg .flame{animation:none}.libsvg .bk{transition:none}}
+/* library computer */
+.libsvg .pcbtn:hover .pcscreen,.libsvg .pcbtn:focus-visible .pcscreen{fill:#2f6a80}
+.libsvg .pcglow{animation:pcpulse 2.6s ease-in-out infinite}
+@keyframes pcpulse{0%,100%{opacity:.35}50%{opacity:.75}}
+.pc{width:min(780px,100%);display:flex;flex-direction:column;align-items:center;animation:bopen .35s cubic-bezier(.2,.8,.2,1)}
+.pcbezel{width:100%;background:#1b2126;border-radius:18px 18px 8px 8px;padding:10px 10px 14px;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08)}
+.pcbar{display:flex;align-items:center;gap:7px;padding:2px 6px 10px;color:#9fb3a8;font-size:13px}
+.pcbar i{width:11px;height:11px;border-radius:9px;background:#e0675a}.pcbar i:nth-child(2){background:#e0b056}.pcbar i:nth-child(3){background:#6dbb8e}
+.pcbar span{margin-left:8px;flex:1}
+.pcx{background:none;border:0;color:#9fb3a8;cursor:pointer;width:36px;height:32px;border-radius:8px}.pcx:hover{background:rgba(255,255,255,.08)}
+.pcscreen-in{background:radial-gradient(120% 80% at 50% 0%,#14302a,#0b1813);border-radius:10px;padding:18px;height:min(560px,calc(100vh - 140px));display:flex;flex-direction:column;color:#e3efe7}
+.pcsearch{position:relative;display:block}.pcsearch svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#8fd1a8}
+.pcsearch input{width:100%;min-height:52px;border-radius:12px;border:1px solid #2f5545;background:#0e2119;color:#e3efe7;font-size:17px;padding:10px 14px 10px 44px}
+.pcscope{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 6px}
+.pcscope button{background:transparent;border:1px solid #2f5545;color:#9fc0aa;border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer;font-weight:600;font-size:13px}
+.pcscope button.on{background:#21463a;color:#bfe8cf;border-color:transparent}
+#pcres{overflow-y:auto;flex:1;margin-top:4px;padding-right:2px}
+.pcnote{font-size:12.5px;color:#86a693;margin:8px 0}
+.pcres{display:block;width:100%;text-align:left;background:#11261e;border:1px solid #234536;border-radius:12px;padding:11px 13px;margin-bottom:8px;cursor:pointer;color:inherit;font:inherit}
+.pcres:hover,.pcres:focus-visible,.pcres.first{border-color:#6dbb8e}
+.pcres .pct{display:block;font:600 16.5px/1.3 var(--serif);color:#f0f6f2}
+.pcres .pcm{display:block;font-size:12.5px;color:#8fb7a0;margin-top:3px}.pcres .pcm b{color:#e0b056;font-weight:600}
+.pcres .pcs{display:block;font-size:14px;color:#b7cbbf;margin-top:6px;line-height:1.45}
+.pcres mark{background:#e0b056;color:#1b1406;border-radius:3px;padding:0 2px}
+.pcempty{color:#8fb7a0;text-align:center;padding:30px 10px}
+.pcbase{width:108%;max-width:calc(100vw - 16px);height:14px;background:linear-gradient(#b9c0c6,#7d858c);border-radius:0 0 16px 16px;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+@media(max-width:640px){.pcbase{width:100%}.pcscreen-in{height:calc(100vh - 120px);padding:12px}}
+@media(prefers-reduced-motion:reduce){.libsvg .pcglow{animation:none}.pc{animation:none}}
 
 </style></head><body><div id="root"></div>
 <script>
@@ -618,7 +646,7 @@ function seedV2(){
 const ui={week:monday(),month:today().slice(0,7),year:String(new Date().getFullYear()),calView:'month',calMonth:today().slice(0,7),calDay:today(),
   taskView:'today',q:'',sheet:null,menu:null,areaTab:{},kh:{q:'',coll:'',type:'',tag:'',fav:false,added:'',sort:'added'},arrange:false,
   rv:{weekly:monday(),monthly:today().slice(0,7),annual:String(new Date().getFullYear())},goalYear:String(new Date().getFullYear()),
-  finMonth:today().slice(0,7),rvEdit:{},rvDraft:{},dayPanel:null,book:null,libPick:false,finYear:String(new Date().getFullYear()),recKind:'',preview:{},toast:''};
+  finMonth:today().slice(0,7),rvEdit:{},rvDraft:{},dayPanel:null,book:null,libPick:false,libSearch:null,finYear:String(new Date().getFullYear()),recKind:'',preview:{},toast:''};
 const root=$('#root');
 const VIEWS={};
 const MODULES=[['dashboard','Dashboard','grid'],['goals','Goals & Vision','target'],['planner','Planner','calendar'],['areas','Life Areas','layers'],['kh','Knowledge Hub','book'],['review','Reflection & Review','reflect']];
@@ -1204,12 +1232,14 @@ function libScene(){
   g+=`<g class="hot" data-act="lib-hot" data-v="inbox" tabindex="0" role="button" aria-label="Notes on the desk: your Inbox"><title>Notes on the desk · Inbox</title>`;
   [[5.05,4.05],[7.45,4.05],[5.05,5.25],[7.45,5.25]].forEach(([x,y])=>g+=box(x,y,0,0.12,0.12,1.35,'#5a3519'));
   g+=box(5.0,4.0,1.35,2.6,1.4,0.14,'#8a5530');
-  g+=box(6.05,4.2,1.49,0.95,0.62,0.05,'#9aa3ab')+poly([P(6.05,4.2,1.54),P(7.0,4.2,1.54),P(7.0,4.2,2.15),P(6.05,4.2,2.15)],'#16242f');
-  [[0.2,'#6dbb8e'],[0.32,'#e0b056'],[0.44,'#8fd1a8'],[0.5,'#5aa9c9']].forEach(([z,c],i)=>{const a=P(6.15+i*0.04,4.21,1.54+z),b=P(6.55+i*0.08,4.21,1.54+z);g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`});
   g+=poly([P(5.25,4.85,1.5),P(5.75,4.85,1.5),P(5.75,5.3,1.5),P(5.25,5.3,1.5)],'#f4ecd8')+poly([P(5.75,4.85,1.5),P(6.25,4.85,1.52),P(6.25,5.3,1.52),P(5.75,5.3,1.5)],'#e8dcc0');
   g+=box(5.15,4.15,1.49,0.3,0.3,0.06,'#20402e')+box(5.27,4.27,1.55,0.05,0.05,0.6,'#c99a4a')+box(5.05,4.05,2.15,0.55,0.5,0.2,{t:'#3fae6e',r:'#165a35',l:'#1f7a4a'});
   const lp=P(5.3,4.3,1.6);g+=`<circle cx="${lp[0]}" cy="${lp[1]}" r="95" fill="url(#glow)"/>`;
   g+=box(6.0,5.7,0.8,0.8,0.75,0.1,'#6b4423')+box(6.0,5.7,0,0.08,0.08,0.8,'#5a3519')+box(6.72,5.7,0,0.08,0.08,0.8,'#5a3519')+box(6.0,6.37,0,0.08,0.08,0.8,'#5a3519')+box(6.72,6.37,0,0.08,0.08,0.8,'#5a3519')+box(6.0,6.35,0.9,0.8,0.1,0.9,'#6b4423');
+  g+=`</g>`;
+  g+=`<g class="hot pcbtn" data-act="lib-hot" data-v="search" tabindex="0" role="button" aria-label="Search your knowledge on the computer"><title>Search on the computer</title>`+box(6.05,4.2,1.49,0.95,0.62,0.05,'#9aa3ab')+poly([P(6.05,4.2,1.54),P(7.0,4.2,1.54),P(7.0,4.2,2.15),P(6.05,4.2,2.15)],'#16242f')+poly([P(6.1,4.21,1.58),P(6.95,4.21,1.58),P(6.95,4.21,2.11),P(6.1,4.21,2.11)],'#1d3a4a',`class="pcscreen"`);
+  [[0.2,'#6dbb8e'],[0.32,'#e0b056'],[0.44,'#8fd1a8'],[0.5,'#5aa9c9']].forEach(([z,c],i)=>{const a=P(6.15+i*0.04,4.215,1.54+z),b=P(6.55+i*0.08,4.215,1.54+z);g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`});
+  {const sp=P(6.5,4.3,1.9);g+=`<circle class="pcglow" cx="${sp[0]}" cy="${sp[1]}" r="34" fill="url(#glow)" opacity=".55"/>`}
   g+=`</g>`;
   return`<svg class="libsvg" viewBox="0 0 ${vw.toFixed(0)} ${vh.toFixed(0)}" role="img" aria-label="Isometric library room with your chosen collections as books on the shelves">${g}</svg>`}
 
@@ -1219,7 +1249,7 @@ function libraryView(){const books=libBooks(),pick=ui.libPick||!books.length;
    ${colls('').map(c=>`<label class="task" style="cursor:pointer;align-items:center"><input class="ck" type="checkbox" data-act="lib-toggle" data-id="${esc(c.id)}" ${c.library?'checked':''}><div class="tt"><b>${esc(c.name)}</b><div class="meta">${chip(collCount(c).entries+' notes','o')}</div></div></label>${colls(c.id).map(s=>`<label class="task" style="cursor:pointer;align-items:center;padding-left:28px"><input class="ck" type="checkbox" data-act="lib-toggle" data-id="${esc(s.id)}" ${s.library?'checked':''}><div class="tt"><b>${esc(s.name)}</b><div class="meta">${chip('Sub-collection of '+c.name,'o')}${chip(all('knowledge').filter(k=>k.sub===s.id).length+' notes','o')}</div></div></label>`).join('')}`).join('')||empty('Create a collection first.')}</div>`;
   return head('Knowledge Hub','Your knowledge as a library. Tap a book to open it.',books.length?btn('lib-pick',ic('edit','s')+' Choose books','','ghost'):'')+khTabs('library')+
   (pick&&!books.length?picker:`<div class="libscene">${libScene()}</div>
-   <p class="note" style="text-align:center;margin:10px 0 18px">Tap a book to open it · the desk holds your Inbox · the armchair and fire keep your favorites</p>
+   <p class="note" style="text-align:center;margin:10px 0 18px">Tap a book to open it · tap the <b>computer</b> to search everything · the desk holds your Inbox · the armchair and fire keep your favorites</p>
    ${pick?picker:''}
    <h3 class="sec">On the shelves</h3><div class="grid g3">${books.map((c,i)=>{const col=c.color||LIB_COLORS[i%LIB_COLORS.length],n=bookEntries(c).flat.length;return`<button class="coll" data-act="lib-open" data-id="${esc(c.id)}" style="text-align:left;cursor:pointer;font:inherit"><span class="ic" style="background:${esc(col)};color:#f3e2b0">${ic(c.icon||'book','l')}</span><span><b>${esc(c.name)}</b><small>${n} note${n===1?'':'s'}${c.parent&&get(c.parent)?' · in '+esc(get(c.parent).name):''}</small></span></button>`}).join('')}</div>`)}
 
@@ -1248,8 +1278,31 @@ function bookHTML(){const c=get(ui.book.id);if(!c)return'';const {ch,flat}=bookE
   <section class="page r" id="bookright">${right}</section>
   <nav class="bnav"><button class="btn sm" data-act="book-go" data-i="${i-1}" ${i<=0?'disabled':''}>${ic('left','s')} Previous</button><span>${flat.length?(i+1)+' / '+flat.length:''}</span><button class="btn sm" data-act="book-go" data-i="${i+1}" ${i>=flat.length-1?'disabled':''}>Next ${ic('right','s')}</button></nav>
   </div></div>`}
-function renderBook(){const el=$('#bookview');if(!el)return;if(!ui.book||route()[0]!=='kh'){el.innerHTML='';ui.book=null;return}
+function renderBook(){const el=$('#bookview');if(!el)return;
+  if(ui.libSearch&&route()[0]==='kh'){const had=!!el.querySelector('[data-pc-q]');el.innerHTML=pcHTML();document.body.style.overflow='hidden';const i=el.querySelector('[data-pc-q]');if(i&&(!had||ui.libSearch.focus)){i.focus();i.setSelectionRange(i.value.length,i.value.length);ui.libSearch.focus=false}return}
+  if(!ui.book||route()[0]!=='kh'){el.innerHTML='';ui.book=null;ui.libSearch=null;return}
   const sc=el.querySelector('#bookright')?.scrollTop;el.innerHTML=bookHTML();resolveAttImages();if(ui.book.keep&&sc!=null){const r=el.querySelector('#bookright');if(r)r.scrollTop=sc}ui.book.keep=false;document.body.style.overflow='hidden'}
+
+/* the library computer: search all knowledge from inside the 3D room */
+function bookOf(k){for(const c of libBooks()){const i=bookEntries(c).flat.findIndex(x=>x.id===k.id);if(i>=0)return{id:c.id,i}}return null}
+function pcHits(){const st=ui.libSearch,q=st.q.trim().toLowerCase();let list=all('knowledge');
+  if(st.scope==='books')list=list.filter(k=>bookOf(k));
+  if(!q)return list.slice().sort((a,b)=>String(b.updatedAt||b.created).localeCompare(String(a.updatedAt||a.created))).slice(0,12);
+  const sc=k=>{const c=get(k.collection),s=get(k.sub);const t=(k.title||'').toLowerCase();
+    if(t.includes(q))return t.startsWith(q)?3:2;return[k.content,k.summary,k.takeaways,k.application,k.author,c&&c.name,s&&s.name,...tagsOf(k)].join(' ').toLowerCase().includes(q)?1:0};
+  return list.map(k=>[k,sc(k)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,60)}
+function hl(text,q){const t=String(text||'');if(!q)return esc(t);const i=t.toLowerCase().indexOf(q.toLowerCase());if(i<0)return esc(t);return esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))}
+function snippet(k,q){const src=plain([k.summary,k.content,k.takeaways].filter(Boolean).join(' '));if(!src)return'';if(!q)return esc(src.slice(0,140))+(src.length>140?'…':'');
+  const i=src.toLowerCase().indexOf(q.toLowerCase());if(i<0)return esc(src.slice(0,140))+'…';const a=Math.max(0,i-60);return(a?'…':'')+hl(src.slice(a,i+q.length+80),q)+'…'}
+function pcResultsHTML(){const st=ui.libSearch,q=st.q.trim(),hits=pcHits();
+  return`<p class="pcnote">${q?`${hits.length} result${hits.length===1?'':'s'} for “${esc(q)}”`:'Recently updated'}</p>`+(hits.length?hits.map((k,n)=>{const bk=bookOf(k),c=get(k.collection),s=get(k.sub);
+    return`<button class="pcres ${n===0&&q?'first':''}" data-act="pc-open" data-id="${esc(k.id)}"><span class="pct">${hl(k.title,q)}</span><span class="pcm">${esc(k.ctype||'Note')} · ${c?esc(c.name)+(s?' › '+esc(s.name):''):'Inbox'}${bk?' · <b>on the shelf</b>':''}</span>${snippet(k,q)?`<span class="pcs">${snippet(k,q)}</span>`:''}</button>`}).join(''):`<p class="pcempty">Nothing found. Try another word, or search “All knowledge”.</p>`)}
+function pcHTML(){const st=ui.libSearch;
+  return`<div class="bookwrap" data-act="pc-bg"><div class="pc" role="dialog" aria-modal="true" aria-label="Library computer search">
+  <div class="pcbezel"><div class="pcbar"><i></i><i></i><i></i><span>Library computer</span><button class="pcx" data-act="pc-close" aria-label="Close">${ic('x','s')}</button></div>
+  <div class="pcscreen-in"><label class="pcsearch">${ic('search')}<input type="search" data-pc-q="1" value="${esc(st.q)}" placeholder="Search titles, notes, tags, authors…" autocomplete="off" aria-label="Search your knowledge"></label>
+   <div class="pcscope"><button class="${st.scope==='all'?'on':''}" data-act="pc-scope" data-v="all">All knowledge</button><button class="${st.scope==='books'?'on':''}" data-act="pc-scope" data-v="books">Only books on the shelves</button></div>
+   <div id="pcres">${pcResultsHTML()}</div></div></div><div class="pcbase"></div></div></div>`}
 
 /* ================= editor sheets =================
    One sheet edits any record. Only the first fields are needed; the rest sit under "More details". */
@@ -1457,7 +1510,7 @@ function carryWgoal(id,to){const w=get(id);if(!w)return;const dest=to||addDays(w
 /* ================= events ================= */
 root.addEventListener('click',async ev=>{
   const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
-  if((a==='sheet-bg'||a==='day-bg'||a==='book-bg')&&ev.target!==b)return;
+  if((a==='sheet-bg'||a==='day-bg'||a==='book-bg'||a==='pc-bg')&&ev.target!==b)return;
   if(b.tagName==='A'&&a!=='att-open')ev.preventDefault();
   if(a==='att-open')ev.preventDefault();
   switch(a){
@@ -1489,7 +1542,10 @@ root.addEventListener('click',async ev=>{
   case 'book-full':ui.book=null;go('k/'+id);return;
   case 'book-coll':{const c=ui.book&&ui.book.id;ui.book=null;go('kh/c/'+c);return}
   case 'lib-pick':ui.libPick=!ui.libPick;render();return;
-  case 'lib-hot':if(b.dataset.v==='inbox')go('kh/inbox');else{ui.kh={...ui.kh,fav:true,q:'',type:'',tag:'',coll:'',added:''};go('kh/search')}return;
+  case 'pc-close':case 'pc-bg':ui.libSearch=null;render();return;
+  case 'pc-scope':ui.libSearch.scope=b.dataset.v;$('#pcres').innerHTML=pcResultsHTML();document.querySelectorAll('.pcscope button').forEach(x=>x.classList.toggle('on',x.dataset.v===b.dataset.v));return;
+  case 'pc-open':{const k=get(id);ui.libSearch=null;const bk=k&&bookOf(k);if(bk){ui.book=bk;render()}else go('k/'+id);return}
+  case 'lib-hot':if(b.dataset.v==='search'){ui.libSearch={q:'',scope:'all',focus:true};render();return}if(b.dataset.v==='inbox')go('kh/inbox');else{ui.kh={...ui.kh,fav:true,q:'',type:'',tag:'',coll:'',added:''};go('kh/search')}return;
   case 'lib-toggle-btn':{const c=get(id);patch(id,{library:!c.library});VER++;commit();toast(c.library?'Added to the 3D Library':'Removed from the 3D Library');return}
   case 'sheet-del':{const s=ui.sheet;if(await deleteRecord(s.val.id)){const t=s.type;closeSheetSilently();commit();if(['goal','project','knowledge','rec'].includes(t)&&route()[1]===s.val.id)history.back()}return}
   case 'sheet-dup':{const v=readSheet();closeSheetSilently();openSheet(v.mod||ui.sheet?.type||'task',null,{...JSON.parse(JSON.stringify(v)),id:uid(),title:(v.title||'')+' (copy)',status:v.mod==='wgoal'?'Planned':'To do',nextId:'',legacy:undefined,_legacySrc:undefined});return}
@@ -1597,6 +1653,7 @@ root.addEventListener('change',async ev=>{const t=ev.target;
   if(t.dataset.attIn&&ui.sheet){await uploadFiles([...t.files]);t.value='';return}
   if(t.dataset.act==='tg-set'){const g=get(t.dataset.id);g.targets[+t.dataset.i].current=t.value;touch(g.id);VER++;commit();return}});
 root.addEventListener('input',ev=>{const t=ev.target;
+  if(t.dataset.pcQ&&ui.libSearch){ui.libSearch.q=t.value;const r=$('#pcres');if(r)r.innerHTML=pcResultsHTML();return}
   if(t.dataset.rvd){ui.rvDraft[t.dataset.rvd]=t.value;const s=t.closest('.rvq')&&t.closest('.rvq').querySelector('.rv-state');if(s)s.textContent='Not saved yet';return}
   if(t.id==='q'){ui.q=t.value;clearTimeout(t._t);t._t=setTimeout(()=>{$('#view').innerHTML=ui.q.trim()?searchView():(VIEWS[route()[0]]||VIEWS.dashboard)(route());afterRender()},200);return}
   if(t.dataset.act==='range'){const o=t.closest('label').querySelector('output');if(o)o.textContent=t.value;return}
@@ -1605,10 +1662,11 @@ root.addEventListener('input',ev=>{const t=ev.target;
   if(t.dataset.live==='intention'){const id=weekId(t.dataset.week);const r=get(id)||put({id,mod:'week',week:t.dataset.week,created:new Date().toISOString()});r.intention=t.value;touch(id);VER++;commit({quiet:true});return}
   if(t.dataset.live==='review'){const per=t.dataset.per,key=t.dataset.key;let r=reviewRec(per,key);if(!r){r=put({id:rvId(per,key),mod:'review',period:per,key,created:new Date().toISOString()})}r[t.dataset.f]=t.value;r.updatedAt=new Date().toISOString();touch(r.id);VER++;commit({quiet:true});return}});
 root.addEventListener('keydown',ev=>{const t=ev.target;
+  if(t.dataset&&t.dataset.pcQ&&ev.key==='Enter'){ev.preventDefault();const f=document.querySelector('.pcres');if(f)f.click();return}
   if(t.dataset&&t.dataset.tagIn&&(ev.key==='Enter'||ev.key===',')){ev.preventDefault();const v=t.value.trim().replace(/^#/,'');if(!v)return;readSheet();const l=ui.sheet.val.tagList=ui.sheet.val.tagList||[];if(!l.includes(v))l.push(v);renderSheet();const i=$('#sheet [data-tag-in]');if(i)i.focus();return}
   if((ev.key==='Enter'||ev.key===' ')&&t.classList&&(t.classList.contains('bk')||t.classList.contains('hot'))){ev.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}));return}
 });
-document.addEventListener('keydown',ev=>{if(ev.key!=='Escape'||!user)return;if(ui.sheet)closeSheet();else if(ui.book){ui.book=null;render()}else if(ui.dayPanel){ui.dayPanel=null;render()}else if(ui.menu){ui.menu=null;render()}});
+document.addEventListener('keydown',ev=>{if(ev.key!=='Escape'||!user)return;if(ui.sheet)closeSheet();else if(ui.libSearch){ui.libSearch=null;render()}else if(ui.book){ui.book=null;render()}else if(ui.dayPanel){ui.dayPanel=null;render()}else if(ui.menu){ui.menu=null;render()}});
 root.addEventListener('paste',ev=>{const t=ev.target;if(!(t.tagName==='TEXTAREA'&&t.dataset.md))return;const h=ev.clipboardData&&ev.clipboardData.getData('text/html');if(!h)return;
   const m=html2md(h);if(!m)return;ev.preventDefault();t.setRangeText(m,t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input',{bubbles:true}))});
 root.addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,k=f.dataset.form,E=f.elements;
@@ -1620,7 +1678,7 @@ root.addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,
   if(k==='quick-task'){const v=E.title.value.trim();if(!v)return;make('task',{title:v,date:E.date?E.date.value:today(),status:'To do',projectId:E.projectId?E.projectId.value:''});VER++;commit();setTimeout(()=>{const i=document.querySelector('form[data-form=quick-task] input[name=title]');if(i)i.focus()},30);return}
   if(k==='kh-search'){const i=f.querySelector('[data-live=kh-q]');ui.kh.q=i?i.value:'';if(route()[1]!=='c')go('kh/search');else render();return}});
 document.addEventListener('click',ev=>{if(ui.menu&&!ev.target.closest('.pop')){ui.menu=null;render()}const cm=$('#capmenu');if(cm&&cm.innerHTML&&!ev.target.closest('.pop'))cm.innerHTML=''},true);
-addEventListener('hashchange',()=>{if(!built)return;ui.menu=null;ui.book=null;if(route()[0]!=='goals')ui.visionEdit=false;render();window.scrollTo(0,0)});
+addEventListener('hashchange',()=>{if(!built)return;ui.menu=null;ui.book=null;ui.libSearch=null;if(route()[0]!=='goals')ui.visionEdit=false;render();window.scrollTo(0,0)});
 addEventListener('online',()=>{if(user)flush()});
 addEventListener('beforeunload',ev=>{if(dirty.size||gone.size||sheetDirty()||Object.keys(ui.rvDraft).some(k=>ui.rvDraft[k].trim())){ev.preventDefault();ev.returnValue=''}});
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!built||!user||dirty.size||gone.size||flushing||ui.sheet||ui.visionEdit)return;
