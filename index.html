@@ -218,7 +218,9 @@ pre.sql{background:var(--card2);border:1px solid var(--line);border-radius:9px;p
 @keyframes flick{0%{opacity:.75}50%{opacity:1}100%{opacity:.82}}
 /* open book */
 .bookwrap{position:fixed;inset:0;z-index:58;background:rgba(4,10,7,.78);display:grid;place-items:center;padding:clamp(8px,3vw,32px)}
-.obook{--ink:#2b2118;--muted:#6f5c47;--line:#d9cbae;--card2:#efe4cc;--accent:#1f4d36;--brass:#9a6b1f;position:relative;width:min(1120px,100%);height:min(800px,100%);display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-rows:minmax(0,1fr) auto;background:var(--cover);border-radius:12px;padding:12px 12px 0;box-shadow:0 30px 90px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,255,255,.06);animation:bopen .45s cubic-bezier(.2,.8,.2,1)}
+.obook{--ink:#2b2118;--muted:#6f5c47;--line:#d9cbae;--card2:#efe4cc;--accent:#1f4d36;--brass:#9a6b1f;position:relative;width:min(1120px,100%);height:min(800px,calc(100vh - 40px));height:min(800px,calc(100dvh - 40px));display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-rows:minmax(0,1fr) auto;background:var(--cover);border-radius:12px;padding:12px 12px 0;box-shadow:0 30px 90px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,255,255,.06)}
+.obook.anim{animation:bopen .45s cubic-bezier(.2,.8,.2,1)}
+.page form .btns{position:sticky;bottom:-28px;background:linear-gradient(180deg,rgba(242,233,211,0),#f1e7cf 35%);padding:14px 0 18px;margin-bottom:-18px}
 @keyframes bopen{from{transform:perspective(1600px) rotateY(-14deg) scale(.9);opacity:0}to{transform:none;opacity:1}}
 .page{background:linear-gradient(180deg,#f7f0de,#efe5cc);color:#2b2118;padding:28px clamp(18px,3vw,36px) 28px;overflow-y:auto;font-family:var(--sans)}
 .page.l{border-radius:6px 0 0 6px;box-shadow:inset -22px 0 26px -18px rgba(70,45,15,.45)}
@@ -246,13 +248,14 @@ pre.sql{background:var(--card2);border:1px solid var(--line);border-radius:9px;p
 .bnav{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:10px 6px;color:#f3e2b0;font:600 14px var(--serif)}
 .bnav .btn{background:rgba(255,255,255,.12);color:#f7ecd0}.bnav .btn:disabled{opacity:.35}
 .bclose{position:absolute;top:-14px;right:-14px;z-index:2;background:#f7f0de;color:#2b2118;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
-@media(max-width:760px){.obook{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;height:100%}.page.l{max-height:34vh;border-radius:6px 6px 0 0;box-shadow:inset 0 -18px 22px -16px rgba(70,45,15,.45)}.page.r{border-radius:0 0 6px 6px;box-shadow:none}.btitle{font-size:26px}.bclose{top:6px;right:6px}}
+@media(max-width:760px){.obook{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;height:calc(100vh - 16px);height:calc(100dvh - 16px)}.page.l{max-height:34vh;border-radius:6px 6px 0 0;box-shadow:inset 0 -18px 22px -16px rgba(70,45,15,.45)}.page.r{border-radius:0 0 6px 6px;box-shadow:none}.btitle{font-size:26px}.bclose{top:6px;right:6px}}
 @media(prefers-reduced-motion:reduce){.obook{animation:none}.libsvg .flame{animation:none}.libsvg .bk{transition:none}}
 /* library computer */
 .libsvg .pcbtn:hover .pcscreen,.libsvg .pcbtn:focus-visible .pcscreen{fill:#2f6a80}
 .libsvg .pcglow{animation:pcpulse 2.6s ease-in-out infinite}
 @keyframes pcpulse{0%,100%{opacity:.35}50%{opacity:.75}}
-.pc{width:min(780px,100%);display:flex;flex-direction:column;align-items:center;animation:bopen .35s cubic-bezier(.2,.8,.2,1)}
+.pc{width:min(780px,100%);display:flex;flex-direction:column;align-items:center}
+.pc.anim{animation:bopen .35s cubic-bezier(.2,.8,.2,1)}
 .pcbezel{width:100%;background:#1b2126;border-radius:18px 18px 8px 8px;padding:10px 10px 14px;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08)}
 .pcbar{display:flex;align-items:center;gap:7px;padding:2px 6px 10px;color:#9fb3a8;font-size:13px}
 .pcbar i{width:11px;height:11px;border-radius:9px;background:#e0675a}.pcbar i:nth-child(2){background:#e0b056}.pcbar i:nth-child(3){background:#6dbb8e}
@@ -276,6 +279,14 @@ pre.sql{background:var(--card2);border:1px solid var(--line);border-radius:9px;p
 .pcbase{width:108%;max-width:calc(100vw - 16px);height:14px;background:linear-gradient(#b9c0c6,#7d858c);border-radius:0 0 16px 16px;box-shadow:0 10px 24px rgba(0,0,0,.5)}
 @media(max-width:640px){.pcbase{width:100%}.pcscreen-in{height:calc(100vh - 120px);padding:12px}}
 @media(prefers-reduced-motion:reduce){.libsvg .pcglow{animation:none}.pc{animation:none}}
+.attblock .att .btn.icon{width:36px;min-height:36px}
+.page .attblock .att{border-bottom-color:#d9cbae}
+.page .attblock .preview iframe{height:60vh}
+.page .synced{margin-top:12px;color:#7a6a52}
+.page input[type=text],.page textarea{background:#fbf6ea;border-color:#d4c4a2;color:#2b2118}
+.page .ed{background:#fbf6ea;border-color:#d4c4a2}.page .ed .tb{background:#f1e7d0;border-color:#d4c4a2}.page .ed .tb button{color:#6f5c47}
+.page .ed textarea{background:transparent}.page .ed .pv{background:#fbf6ea}
+.page label.f>span{color:#4a3a28}
 
 </style></head><body><div id="root"></div>
 <script>
@@ -676,7 +687,7 @@ function render(){if(!user)return;applyTheme();
   $('#view').innerHTML=h;afterRender();renderDay();renderBook();renderSheet()}
 function renderDay(){const el=$('#daypanel');if(!el)return;if(!ui.dayPanel||route()[0]!=='planner'){el.innerHTML='';ui.dayPanel=null;if(!ui.sheet&&!ui.book)document.body.style.overflow='';return}el.innerHTML=dayPanelHTML();document.body.style.overflow='hidden'}
 function afterRender(){resolveAttImages();}
-function toast(t){ui.toast=t;const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>{el.remove();ui.toast=''},2600)}
+function toast(t){ui.toast=t;document.querySelectorAll('body>.toast').forEach(x=>x.remove());const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>{el.remove();ui.toast=''},2600)}
 
 /* ================= shared components ================= */
 const tabs=(base,list,cur)=>`<nav class="tabs" aria-label="Sections">${list.map(([k,l])=>`<a href="#${base}/${k}" class="${k===cur?'on':''}">${esc(l)}</a>`).join('')}</nav>`;
@@ -1016,6 +1027,7 @@ VIEWS.k=r=>{const k=get(r[1]);if(!k||k.mod!=='knowledge')return empty('This entr
   return`<div class="crumbs"><a href="#kh">Knowledge Hub</a> › ${c?`<a href="#kh/c/${esc(c.id)}">${esc(c.name)}</a>`:'<a href="#kh/inbox">Inbox</a>'}${s?` › <a href="#kh/c/${esc(s.id)}">${esc(s.name)}</a>`:''}</div>
   ${head(k.title,'',btn('k-fav',k.favorite?'★ Favorite':'☆ Favorite',`data-id="${esc(k.id)}"`,'ghost')+btn('edit',ic('edit','s')+' Edit',`data-id="${esc(k.id)}"`,'ghost')+btn('del','Delete',`data-id="${esc(k.id)}"`,'danger'))}
   <div class="meta" style="margin:-6px 0 16px">${chip(k.ctype||'Note')}${tagsOf(k).map(t=>`<button class="chip o" data-act="tag-search" data-v="${esc(t)}" style="border:1px solid var(--line);cursor:pointer">#${esc(t)}</button>`).join('')}${k.author?chip(k.author,'o'):''}<span class="note">Added ${esc(fmtDate(String(k.created).slice(0,10)))}${k.updatedAt?' · updated '+esc(fmtDate(String(k.updatedAt).slice(0,10))):''}</span></div>
+  ${bookOf(k)?`<div class="banner" style="background:color-mix(in srgb,var(--accent) 10%,var(--card));border-color:color-mix(in srgb,var(--accent) 40%,transparent)">${ic('book','s')} <span>This note is also a page in your 3D Library book <b>${esc(title(get(bookOf(k).id)))}</b>. Changes here appear there instantly, and the other way around.</span><button class="btn sm" data-act="open-in-book" data-id="${esc(k.id)}">Open in book</button></div>`:''}
   <div class="btns" style="margin-bottom:16px"><select data-act="k-move" data-id="${esc(k.id)}" aria-label="Move to collection" style="max-width:340px"><option value="">Move to another collection…</option><option value="_inbox">Inbox</option>${collOptions('')}</select></div>
   ${yt?`<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${yt}" title="Video" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`:''}
   ${safeUrl(k.url)&&!yt?`<p><a class="btn ghost sm" href="${esc(k.url)}" target="_blank" rel="noopener noreferrer">${ic('link','s')} Open source</a> <span class="note">${esc(k.url.slice(0,80))}</span></p>`:''}
@@ -1024,18 +1036,23 @@ VIEWS.k=r=>{const k=get(r[1]);if(!k||k.mod!=='knowledge')return empty('This entr
   ${k.takeaways?`<div class="card"><h2>Key takeaways</h2>${mdBlock(k.takeaways)}</div>`:''}
   ${k.application?`<div class="card"><h2>Practical application</h2>${mdBlock(k.application)}</div>`:''}
   ${k.htmlCode?`<div class="card"><h2>HTML resource</h2><p class="note">For your safety, HTML is never run inside Life OS. Download it and open it in a separate browser tab.</p><div class="btns">${btn('k-html-dl',ic('down','s')+' Download .html',`data-id="${esc(k.id)}"`,'ghost')}${btn('k-html-copy',ic('copy','s')+' Copy code',`data-id="${esc(k.id)}"`,'ghost')}</div></div>`:''}
-  ${(k.attachments||[]).length?`<div class="card"><h2>Files</h2>${attList(k,false)}</div>`:''}
+  <div class="card">${attBlock(k,'hub')}</div>
   <div class="card"><h2>Connections</h2>
    ${k.goalId&&get(k.goalId)?`<p>Goal: ${refLink(k.goalId)}</p>`:''}${k.wgoalId&&get(k.wgoalId)?`<p>Weekly goal: ${refLink(k.wgoalId)}</p>`:''}${k.projectId&&get(k.projectId)?`<p>Project: ${refLink(k.projectId)}</p>`:''}${areaOf(k)&&get(areaOf(k))?`<p>Life area: ${refLink(areaOf(k))}</p>`:''}${k.recId&&get(k.recId)?`<p>From: ${refLink(k.recId)}</p>`:''}
    ${rel.length?`<h3 class="sec">Related entries</h3><div class="list">${rel.map(knowItem).join('')}</div>`:''}${back.length?`<h3 class="sec">Linked from</h3><div class="list">${back.map(knowItem).join('')}</div>`:''}
    ${!(k.goalId||k.wgoalId||k.projectId||areaOf(k)||k.recId||rel.length||back.length)?'<p class="note">Not connected yet. Use Edit → More details to link this entry to goals, projects and other entries.</p>':''}</div>`};
-function attList(rec,editing){return(rec.attachments||[]).map((a,i)=>{const t=(a.type||'')+' '+a.name,isImg=/image\//.test(a.type||'')||/\.(png|jpe?g|gif|webp|heic)$/i.test(a.name),isPdf=/pdf/.test(t),isHtml=/html?$/i.test(a.name)||/text\/html/.test(a.type||'');
+function attBlock(rec,ctx){const n=(rec.attachments||[]).length;
+  return`<div class="attblock"><div class="head" style="margin:0 0 6px;align-items:center"><h3 class="${ctx==='book'?'psec':''}" style="margin:0">${ic('clip','s')} Files${n?' · '+n:''}</h3>
+  <label class="btn ${ctx==='book'?'ghost':''} sm" style="cursor:pointer">${ic('plus','s')} Attach files<input type="file" multiple data-att-rec="${esc(rec.id)}" hidden></label></div>
+  ${n?attList(rec,false,true):`<p class="note" style="margin:0">PDFs, Word or PowerPoint files, images, HTML… up to 50 MB each, stored privately.</p>`}
+  <p class="note attmsg" data-attmsg="${esc(rec.id)}" style="margin:6px 0 0">${storageOK===false?'⚠️ File storage is not switched on yet: run the one-time Storage SQL (Settings → Files).':''}</p></div>`}
+function attList(rec,editing,removable){return(rec.attachments||[]).map((a,i)=>{const t=(a.type||'')+' '+a.name,isImg=/image\//.test(a.type||'')||/\.(png|jpe?g|gif|webp|heic)$/i.test(a.name),isPdf=/pdf/.test(t),isHtml=/html?$/i.test(a.name)||/text\/html/.test(a.type||'');
   const pv=ui.preview[a.path];
   return`<div><div class="att">${ic(isImg?'star':'file','s')}<span class="nm">${esc(a.name)} <span class="note">${esc(fmtSize(a.size))}</span></span>
   ${!editing&&(isImg||isPdf)?`<button class="btn ghost sm" data-act="att-preview" data-path="${esc(a.path)}" data-kind="${isImg?'img':'pdf'}">${pv?'Hide':'Preview'}</button>`:''}
   ${!editing&&!isHtml?`<button class="btn ghost sm" data-act="att-open" data-path="${esc(a.path)}">Open</button>`:''}
   <button class="btn ghost sm" data-act="att-dl" data-path="${esc(a.path)}" data-name="${esc(a.name)}">Download</button>
-  ${editing?`<button class="btn danger sm" data-act="att-del" data-i="${i}">Remove</button>`:''}</div>
+  ${editing?`<button class="btn danger sm" data-act="att-del" data-i="${i}">Remove</button>`:''}${removable?`<button class="btn ghost icon" data-act="att-rm" data-id="${esc(rec.id)}" data-path="${esc(a.path)}" aria-label="Remove ${esc(a.name)}" title="Remove">${ic('trash','s')}</button>`:''}</div>
   ${isHtml&&!editing?'<p class="note" style="margin:0 0 8px">HTML files are downloaded, never run inside Life OS.</p>':''}
   ${pv?`<div class="preview">${pv.kind==='img'?`<img src="${esc(pv.url)}" alt="${esc(a.name)}">`:`<iframe src="${esc(pv.url)}" title="${esc(a.name)}"></iframe>`}</div>`:''}</div>`}).join('')}
 
@@ -1258,7 +1275,7 @@ function bookHTML(){const c=get(ui.book.id);if(!c)return'';const {ch,flat}=bookE
   const col=c.color||LIB_COLORS[libBooks().indexOf(c)%LIB_COLORS.length]||'#1f5e43';let n=0;
   const contents=ch.map(x=>`${x.name?`<h4 class="chap">${esc(x.name)}</h4>`:''}<ol class="toc" start="${n+1}">${x.items.map(e=>{const j=n++;return`<li><button class="${j===i?'on':''}" data-act="book-go" data-i="${j}"><span>${esc(e.title)}</span><em>${esc(e.ctype||'Note')}</em></button></li>`}).join('')}</ol>`).join('');
   const yt=k?ytId(k.url):'';
-  const right=!k?`<div class="pempty"><p>This book has no notes yet.</p>${btn('new',ic('plus','s')+' Write the first note',`data-type="knowledge" data-coll="${esc(c.parent||c.id)}" data-sub="${esc(c.parent?c.id:'')}"`,'sm')}</div>`:
+  const right=k&&ui.book.edit?bookEditHTML(k,c):!k?`<div class="pempty"><p>This book has no notes yet.</p>${btn('new',ic('plus','s')+' Write the first note',`data-type="knowledge" data-coll="${esc(c.parent||c.id)}" data-sub="${esc(c.parent?c.id:'')}"`,'sm')}</div>`:
    `<div class="runhead"><span>${esc(k.ctype||'Note')}</span><span>${esc(c.name)}</span></div><h2 class="ptitle">${k.favorite?'<span style="color:#9a6b1f">★</span> ':''}${esc(k.title)}</h2>
    <p class="pmeta">${[k.author,fmtDate(String(k.created).slice(0,10),{day:'numeric',month:'long',year:'numeric'})].filter(Boolean).map(esc).join(' · ')}</p>
    ${yt?`<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${yt}" title="Video" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`:''}
@@ -1268,8 +1285,10 @@ function bookHTML(){const c=get(ui.book.id);if(!c)return'';const {ch,flat}=bookE
    ${k.application?`<h3 class="psec">Practical application</h3><div class="md">${md(k.application)}</div>`:''}
    ${tagsOf(k).length?`<p class="ptags">${tagsOf(k).map(t=>'#'+esc(t)).join('  ')}</p>`:''}
    ${safeUrl(k.url)&&!yt?`<p><a href="${esc(k.url)}" target="_blank" rel="noopener noreferrer">Open the source ↗</a></p>`:''}
-   <div class="btns pacts">${btn('book-full','Open full entry',`data-id="${esc(k.id)}"`,'ghost sm')}${btn('edit',ic('edit','s')+' Edit',`data-id="${esc(k.id)}"`,'ghost sm')}</div>`;
-  return`<div class="bookwrap" data-act="book-bg"><div class="obook" style="--cover:${esc(col)}" role="dialog" aria-modal="true" aria-label="${esc(c.name)}">
+   <div class="rule" style="margin:22px 0 14px"></div>${attBlock(k,'book')}
+   <div class="btns pacts">${btn('book-edit',ic('edit','s')+' Edit on this page','','sm')}${btn('book-full','Open in Knowledge Hub',`data-id="${esc(k.id)}"`,'ghost sm')}${btn('edit','All fields…',`data-id="${esc(k.id)}"`,'ghost sm')}</div>
+   <p class="note synced">${ic('link','s')} Same note as in the Knowledge Hub: edits in either place update both.</p>`;
+  return`<div class="bookwrap" data-act="book-bg"><div class="obook ${ui.book.anim?'anim':''}" style="--cover:${esc(col)}" role="dialog" aria-modal="true" aria-label="${esc(c.name)}">
   <button class="bclose btn icon" data-act="book-close" aria-label="Close book">${ic('x')}</button>
   <section class="page l"><div class="runhead"><span>My Library</span><span>${flat.length} note${flat.length===1?'':'s'}</span></div>
    <h1 class="btitle">${esc(c.name)}</h1>${c.desc?`<p class="bdesc">${esc(c.desc)}</p>`:''}
@@ -1281,7 +1300,7 @@ function bookHTML(){const c=get(ui.book.id);if(!c)return'';const {ch,flat}=bookE
 function renderBook(){const el=$('#bookview');if(!el)return;
   if(ui.libSearch&&route()[0]==='kh'){const had=!!el.querySelector('[data-pc-q]');el.innerHTML=pcHTML();document.body.style.overflow='hidden';const i=el.querySelector('[data-pc-q]');if(i&&(!had||ui.libSearch.focus)){i.focus();i.setSelectionRange(i.value.length,i.value.length);ui.libSearch.focus=false}return}
   if(!ui.book||route()[0]!=='kh'){el.innerHTML='';ui.book=null;ui.libSearch=null;return}
-  const sc=el.querySelector('#bookright')?.scrollTop;el.innerHTML=bookHTML();resolveAttImages();if(ui.book.keep&&sc!=null){const r=el.querySelector('#bookright');if(r)r.scrollTop=sc}ui.book.keep=false;document.body.style.overflow='hidden'}
+  const sc=el.querySelector('#bookright')?.scrollTop;el.innerHTML=bookHTML();resolveAttImages();if(ui.book.keep&&sc!=null){const r=el.querySelector('#bookright');if(r)r.scrollTop=sc}ui.book.keep=false;ui.book.anim=false;document.body.style.overflow='hidden'}
 
 /* the library computer: search all knowledge from inside the 3D room */
 function bookOf(k){for(const c of libBooks()){const i=bookEntries(c).flat.findIndex(x=>x.id===k.id);if(i>=0)return{id:c.id,i}}return null}
@@ -1298,11 +1317,29 @@ function pcResultsHTML(){const st=ui.libSearch,q=st.q.trim(),hits=pcHits();
   return`<p class="pcnote">${q?`${hits.length} result${hits.length===1?'':'s'} for “${esc(q)}”`:'Recently updated'}</p>`+(hits.length?hits.map((k,n)=>{const bk=bookOf(k),c=get(k.collection),s=get(k.sub);
     return`<button class="pcres ${n===0&&q?'first':''}" data-act="pc-open" data-id="${esc(k.id)}"><span class="pct">${hl(k.title,q)}</span><span class="pcm">${esc(k.ctype||'Note')} · ${c?esc(c.name)+(s?' › '+esc(s.name):''):'Inbox'}${bk?' · <b>on the shelf</b>':''}</span>${snippet(k,q)?`<span class="pcs">${snippet(k,q)}</span>`:''}</button>`}).join(''):`<p class="pcempty">Nothing found. Try another word, or search “All knowledge”.</p>`)}
 function pcHTML(){const st=ui.libSearch;
-  return`<div class="bookwrap" data-act="pc-bg"><div class="pc" role="dialog" aria-modal="true" aria-label="Library computer search">
+  return`<div class="bookwrap" data-act="pc-bg"><div class="pc ${st.focus?'anim':''}" role="dialog" aria-modal="true" aria-label="Library computer search">
   <div class="pcbezel"><div class="pcbar"><i></i><i></i><i></i><span>Library computer</span><button class="pcx" data-act="pc-close" aria-label="Close">${ic('x','s')}</button></div>
   <div class="pcscreen-in"><label class="pcsearch">${ic('search')}<input type="search" data-pc-q="1" value="${esc(st.q)}" placeholder="Search titles, notes, tags, authors…" autocomplete="off" aria-label="Search your knowledge"></label>
    <div class="pcscope"><button class="${st.scope==='all'?'on':''}" data-act="pc-scope" data-v="all">All knowledge</button><button class="${st.scope==='books'?'on':''}" data-act="pc-scope" data-v="books">Only books on the shelves</button></div>
    <div id="pcres">${pcResultsHTML()}</div></div></div><div class="pcbase"></div></div></div>`}
+
+function bookEditHTML(k,c){return`<div class="runhead"><span>Editing · ${esc(k.ctype||'Note')}</span><span>${esc(c.name)}</span></div>
+  <form data-form="book-edit" data-id="${esc(k.id)}"><label class="f"><span>Title</span><input type="text" name="title" value="${esc(k.title)}" required></label>
+  <label class="f"><span>Summary</span><textarea name="summary" rows="2">${esc(k.summary||'')}</textarea></label>
+  <div class="f" style="margin-bottom:12px"><label class="f" style="margin-bottom:5px"><span>Content</span></label>${mdEditor('content',k.content||'','Write, or paste from ChatGPT, Claude or a web page.')}</div>
+  <div class="f" style="margin-bottom:12px"><label class="f" style="margin-bottom:5px"><span>Key takeaways</span></label>${mdEditor('takeaways',k.takeaways||'','')}</div>
+  <div class="btns"><button class="btn sm">${ic('check','s')} Save</button><button type="button" class="btn ghost sm" data-act="book-edit-cancel">Cancel</button></div></form>`}
+function bookEditDirty(){const f=document.querySelector('form[data-form=book-edit]');if(!f)return false;const k=get(f.dataset.id);if(!k)return false;
+  return['title','summary','content','takeaways'].some(n=>(f.elements[n].value||'').trim()!==String(k[n]||'').trim())}
+async function uploadToRecord(id,files){const r=get(id);if(!r||!files.length)return;const msg=()=>document.querySelector(`[data-attmsg="${CSS.escape(id)}"]`);
+  const say=t=>{const m=msg();if(m)m.textContent=t};let ok=0,fail='';
+  for(const f of files){if(f.size>50*1048576){fail='“'+f.name+'” is over 50 MB.';continue}
+    const safe=f.name.replace(/[^\w.\-]+/g,'_').slice(-80),path=`${user.id}/${id}/${uid().slice(0,8)}-${safe}`;say('Uploading '+f.name+'…');
+    try{const {error}=await sb.storage.from(BUCKET).upload(path,f,{contentType:f.type||'application/octet-stream',upsert:false});if(error)throw error;
+      r.attachments=[...(r.attachments||[]),{path,name:f.name,size:f.size,type:f.type||'',added:new Date().toISOString()}];r.updatedAt=new Date().toISOString();touch(id);ok++;storageOK=true}
+    catch(e){fail=/bucket|not found|row-level|policy|Unauthorized|403|404/i.test(String(e.message||e))?'File storage is not switched on yet. Run the one-time Storage SQL (Settings → Files), then try again.':'Upload failed: '+(e.message||'error');if(/bucket|not found/i.test(String(e.message||e)))storageOK=false}}
+  if(ok){VER++;if(ui.book)ui.book.keep=true;commit();toast(`${ok} file${ok===1?'':'s'} attached`)}
+  setTimeout(()=>say(fail),ok?60:0)}
 
 /* ================= editor sheets =================
    One sheet edits any record. Only the first fields are needed; the rest sit under "More details". */
@@ -1427,7 +1464,9 @@ function saveSheet(){const s=ui.sheet,v=readSheet();
   if(s.type==='balance'&&v.scores)for(const k of Object.keys(v.scores))if(k.startsWith('key:'))delete v.scores[k];
   if(v.areaId&&v.areaKey)delete v.areaKey;
   if(s.isNew){v.created=now;v.mod=s.type;if(s.type==='area')v.order=areas(true).length;if(s.type==='collection')v.order=colls(v.parent||'').length}else v.updatedAt=now;
-  put(v);const isNew=s.isNew,t=s.type,id=v.id;closeSheetSilently();VER++;commit();
+  put(v);const isNew=s.isNew,t=s.type,id=v.id;closeSheetSilently();VER++;
+  if(ui.book&&t==='knowledge'){const bk=bookOf(v);if(bk&&bk.id===ui.book.id){ui.book.i=bk.i;ui.book.edit=false}}
+  commit();
   if(isNew&&['goal','project','knowledge'].includes(t)&&!(t==='knowledge'&&ui.sheet))toast('Saved');
   if(isNew&&t==='collection')go('kh/c/'+id)}
 
@@ -1536,15 +1575,20 @@ root.addEventListener('click',async ev=>{
   case 'sheet-close':closeSheet();return;
   case 'sheet-bg':closeSheet();return;
   case 'noop':return;
-  case 'lib-open':ui.book={id,i:0};render();return;
-  case 'book-go':{const n=+b.dataset.i;if(!ui.book||n<0)return;ui.book.i=n;render();const r=$('#bookright');if(r)r.scrollTop=0;return}
-  case 'book-close':case 'book-bg':ui.book=null;render();return;
+  case 'book-edit':if(ui.book){ui.book.edit=true;ui.book.keep=false;render()}return;
+  case 'book-edit-cancel':if(bookEditDirty()&&!confirm('Discard your changes on this page?'))return;ui.book.edit=false;render();return;
+  case 'open-in-book':{const k=get(id),bk=k&&bookOf(k);if(!bk)return;ui._openBook={...bk,anim:true};go('kh/library');return}
+  case 'att-rm':{const r=get(id),a=(r.attachments||[]).find(x=>x.path===b.dataset.path);if(!a||!confirm(`Remove “${a.name}”? The file is deleted from storage.`))return;
+    try{await sb.storage.from(BUCKET).remove([a.path])}catch(e){}r.attachments=r.attachments.filter(x=>x.path!==a.path);delete ui.preview[a.path];touch(id);VER++;if(ui.book)ui.book.keep=true;commit();toast('File removed');return}
+  case 'lib-open':ui.book={id,i:0,anim:true};render();return;
+  case 'book-go':{const n=+b.dataset.i;if(!ui.book||n<0)return;if(ui.book.edit&&bookEditDirty()&&!confirm('Discard your changes on this page?'))return;ui.book.edit=false;ui.book.i=n;render();const r=$('#bookright');if(r)r.scrollTop=0;return}
+  case 'book-close':case 'book-bg':if(ui.book&&ui.book.edit&&bookEditDirty()&&!confirm('Discard your changes on this page?'))return;ui.book=null;render();return;
   case 'book-full':ui.book=null;go('k/'+id);return;
   case 'book-coll':{const c=ui.book&&ui.book.id;ui.book=null;go('kh/c/'+c);return}
   case 'lib-pick':ui.libPick=!ui.libPick;render();return;
   case 'pc-close':case 'pc-bg':ui.libSearch=null;render();return;
   case 'pc-scope':ui.libSearch.scope=b.dataset.v;$('#pcres').innerHTML=pcResultsHTML();document.querySelectorAll('.pcscope button').forEach(x=>x.classList.toggle('on',x.dataset.v===b.dataset.v));return;
-  case 'pc-open':{const k=get(id);ui.libSearch=null;const bk=k&&bookOf(k);if(bk){ui.book=bk;render()}else go('k/'+id);return}
+  case 'pc-open':{const k=get(id);ui.libSearch=null;const bk=k&&bookOf(k);if(bk){ui.book={...bk,anim:true};render()}else go('k/'+id);return}
   case 'lib-hot':if(b.dataset.v==='search'){ui.libSearch={q:'',scope:'all',focus:true};render();return}if(b.dataset.v==='inbox')go('kh/inbox');else{ui.kh={...ui.kh,fav:true,q:'',type:'',tag:'',coll:'',added:''};go('kh/search')}return;
   case 'lib-toggle-btn':{const c=get(id);patch(id,{library:!c.library});VER++;commit();toast(c.library?'Added to the 3D Library':'Removed from the 3D Library');return}
   case 'sheet-del':{const s=ui.sheet;if(await deleteRecord(s.val.id)){const t=s.type;closeSheetSilently();commit();if(['goal','project','knowledge','rec'].includes(t)&&route()[1]===s.val.id)history.back()}return}
@@ -1564,7 +1608,7 @@ root.addEventListener('click',async ev=>{
   case 'att-del':{readSheet();const at=ui.sheet.val.attachments[+b.dataset.i];if(!confirm(`Remove “${at.name}”? The file is deleted from storage.`))return;
     try{await sb.storage.from(BUCKET).remove([at.path])}catch(e){}ui.sheet.val.attachments.splice(+b.dataset.i,1);
     if(!ui.sheet.isNew){const r=get(ui.sheet.val.id);if(r){r.attachments=ui.sheet.val.attachments.slice();touch(r.id);commit({quiet:true})}}renderSheet();return}
-  case 'att-preview':{const p=b.dataset.path;if(ui.preview[p]){delete ui.preview[p];render();return}try{ui.preview[p]={kind:b.dataset.kind,url:await signed(p)};render()}catch(e){toast('Could not open the file. Is file storage set up?')}return}
+  case 'att-preview':{const p=b.dataset.path;if(ui.book)ui.book.keep=true;if(ui.preview[p]){delete ui.preview[p];render();return}try{ui.preview[p]={kind:b.dataset.kind,url:await signed(p)};render()}catch(e){toast('Could not open the file. Is file storage set up?')}return}
   case 'att-open':{const p=b.dataset.path;const w=window.open('','_blank');try{const u=await signed(p);if(w)w.location=u;else location.href=u}catch(e){if(w)w.close();toast('Could not open the file.')}return}
   case 'att-dl':{try{const u=await signed(b.dataset.path,b.dataset.name);const x=document.createElement('a');x.href=u;x.download=b.dataset.name;x.rel='noopener';document.body.appendChild(x);x.click();x.remove()}catch(e){toast('Could not download the file.')}return}
   case 'ed':edAction(b.dataset.ed,b.dataset.op);return;
@@ -1651,6 +1695,7 @@ root.addEventListener('change',async ev=>{const t=ev.target;
   if(t.dataset.act==='with-subs'){ui.kh.withSubs=t.checked;render();return}
   if(t.dataset.act==='fin-month'&&t.value){ui.finMonth=t.value;render();return}
   if(t.dataset.attIn&&ui.sheet){await uploadFiles([...t.files]);t.value='';return}
+  if(t.dataset.attRec){const fs=[...t.files];t.value='';await uploadToRecord(t.dataset.attRec,fs);return}
   if(t.dataset.act==='tg-set'){const g=get(t.dataset.id);g.targets[+t.dataset.i].current=t.value;touch(g.id);VER++;commit();return}});
 root.addEventListener('input',ev=>{const t=ev.target;
   if(t.dataset.pcQ&&ui.libSearch){ui.libSearch.q=t.value;const r=$('#pcres');if(r)r.innerHTML=pcResultsHTML();return}
@@ -1675,12 +1720,14 @@ root.addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,
     try{if(up){const {data,error}=await sb.auth.signUp(cred);if(error)return loginScreen(error.message);if(!data.session)return loginScreen('Account created. Confirm it from the email Supabase sent you, then sign in.');user=data.session.user}
       else{const {data,error}=await sb.auth.signInWithPassword(cred);if(error)return loginScreen(error.message);user=data.user}await start()}catch(e){loginScreen('Could not reach your database. Check the connection and try again.')}return}
   if(k==='sheet'){saveSheet();return}
+  if(k==='book-edit'){const r=get(f.dataset.id);if(!r)return;const v=n=>E[n].value.trim();if(!v('title')){toast('Title is required');return}
+    Object.assign(r,{title:v('title'),summary:v('summary'),content:E.content.value,takeaways:E.takeaways.value,updatedAt:new Date().toISOString()});touch(r.id);ui.book.edit=false;VER++;commit();toast('Saved · updated in the Knowledge Hub too');return}
   if(k==='quick-task'){const v=E.title.value.trim();if(!v)return;make('task',{title:v,date:E.date?E.date.value:today(),status:'To do',projectId:E.projectId?E.projectId.value:''});VER++;commit();setTimeout(()=>{const i=document.querySelector('form[data-form=quick-task] input[name=title]');if(i)i.focus()},30);return}
   if(k==='kh-search'){const i=f.querySelector('[data-live=kh-q]');ui.kh.q=i?i.value:'';if(route()[1]!=='c')go('kh/search');else render();return}});
 document.addEventListener('click',ev=>{if(ui.menu&&!ev.target.closest('.pop')){ui.menu=null;render()}const cm=$('#capmenu');if(cm&&cm.innerHTML&&!ev.target.closest('.pop'))cm.innerHTML=''},true);
-addEventListener('hashchange',()=>{if(!built)return;ui.menu=null;ui.book=null;ui.libSearch=null;if(route()[0]!=='goals')ui.visionEdit=false;render();window.scrollTo(0,0)});
+addEventListener('hashchange',()=>{if(!built)return;ui.menu=null;ui.book=ui._openBook||null;ui._openBook=null;ui.libSearch=null;if(route()[0]!=='goals')ui.visionEdit=false;render();window.scrollTo(0,0)});
 addEventListener('online',()=>{if(user)flush()});
-addEventListener('beforeunload',ev=>{if(dirty.size||gone.size||sheetDirty()||Object.keys(ui.rvDraft).some(k=>ui.rvDraft[k].trim())){ev.preventDefault();ev.returnValue=''}});
+addEventListener('beforeunload',ev=>{if(dirty.size||gone.size||sheetDirty()||bookEditDirty()||Object.keys(ui.rvDraft).some(k=>ui.rvDraft[k].trim())){ev.preventDefault();ev.returnValue=''}});
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!built||!user||dirty.size||gone.size||flushing||ui.sheet||ui.visionEdit)return;
   if(document.activeElement&&/TEXTAREA|INPUT/.test(document.activeElement.tagName))return;const r=await loadAll();if(!r.error&&built&&!dirty.size&&!gone.size&&!ui.sheet)render()});
 
